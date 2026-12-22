@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 960" width="540" height="960">
+  <rect width="540" height="960" fill="#ffffff"/>
+  <line x1="40" y1="96" x2="40" y2="864" stroke="#111111" stroke-width="0.5" opacity="0.08"/>
+  <line x1="155" y1="96" x2="155" y2="864" stroke="#111111" stroke-width="0.5" opacity="0.08"/>
+  <line x1="270" y1="96" x2="270" y2="864" stroke="#111111" stroke-width="0.5" opacity="0.08"/>
+  <line x1="385" y1="96" x2="385" y2="864" stroke="#111111" stroke-width="0.5" opacity="0.08"/>
+  <line x1="500" y1="96" x2="500" y2="864" stroke="#111111" stroke-width="0.5" opacity="0.08"/>
+  <text x="40" y="62" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#111111">Studio</text>
+  <text x="500" y="62" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#111111" text-anchor="end">Index — Work — Contact</text>
+  <line x1="40" y1="80" x2="500" y2="80" stroke="#111111" stroke-width="2"/>
+  <text x="36" y="214" font-family="Helvetica, Arial, sans-serif" font-size="118" font-weight="700" letter-spacing="-6" fill="#111111">Form</text>
+  <text x="36" y="326" font-family="Helvetica, Arial, sans-serif" font-size="118" font-weight="700" letter-spacing="-6" fill="#111111">follows</text>
+  <text x="36" y="438" font-family="Helvetica, Arial, sans-serif" font-size="118" font-weight="700" letter-spacing="-6" fill="#111111">grid.</text>
+  <rect x="385" y="470" width="115" height="115" fill="#1f4fd1"/>
+  <text x="40" y="540" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#111111">01</text>
+  <line x1="40" y1="610" x2="500" y2="610" stroke="#111111" stroke-width="1"/>
+  <text x="40" y="640" font-family="Helvetica, Arial, sans-serif" font-size="12" letter-spacing="2" fill="#111111">DISCIPLINE</text>
+  <text x="270" y="640" font-family="Helvetica, Arial, sans-serif" font-size="12" letter-spacing="2" fill="#111111">METHOD</text>
+  <text x="40" y="672" font-family="Helvetica, Arial, sans-serif" font-size="17" fill="#111111">Typography</text>
+  <text x="270" y="672" font-family="Helvetica, Arial, sans-serif" font-size="17" fill="#111111">Modular scale</text>
+  <text x="40" y="700" font-family="Helvetica, Arial, sans-serif" font-size="17" fill="#5f5f5f">Identity systems</text>
+  <text x="270" y="700" font-family="Helvetica, Arial, sans-serif" font-size="17" fill="#5f5f5f">Baseline rhythm</text>
+  <line x1="40" y1="740" x2="500" y2="740" stroke="#111111" stroke-width="1"/>
+  <rect x="40" y="776" width="176" height="52" fill="#111111"/>
+  <text x="128" y="809" font-family="Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#ffffff" text-anchor="middle">View work →</text>
+  <line x1="40" y1="884" x2="500" y2="884" stroke="#111111" stroke-width="1"/>
+  <text x="40" y="916" font-family="Helvetica, Arial, sans-serif" font-size="13" letter-spacing="2.2" fill="#111111" opacity="0.55">02 / 05 · SWISS MINIMAL</text>
+  <text x="500" y="916" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#111111" opacity="0.45" text-anchor="end">Design direction study</text>
+</svg>

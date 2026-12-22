@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "swipe-deck": {
+      "command": "python3",
+      "args": [
+        "-m",
+        "swipedeck.mcp.server"
+      ],
+      "env": {
+        "SWIPE_BACKEND": "home",
+        "SWIPE_BASE_URL": "https://your-home-machine.private.example:8443",
+        "SWIPE_DATA_DIR": "/path/to/swipedeck/data",
+        "SWIPE_SITE_DIR": "/path/to/swipedeck/site"
+      }
+    }
+  }
+}

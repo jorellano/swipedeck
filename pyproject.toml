@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "swipe-deck"
+version = "0.1.0"
+description = "Skill-first mobile swipe review tool for AI agents (CLI, MCP server, and lightweight backend)."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+swipe-deck = "swipedeck.cli.main:main"
+swipe-deck-mcp = "swipedeck.mcp.server:main"
+
+[tool.setuptools]
+packages = [
+  "swipedeck",
+  "swipedeck.core",
+  "swipedeck.server",
+  "swipedeck.proxy",
+  "swipedeck.cli",
+  "swipedeck.mcp",
+]
+
+[tool.setuptools.package-dir]
+"swipedeck" = "packages"
+"swipedeck.core" = "packages/core"
+"swipedeck.server" = "packages/server"
+"swipedeck.proxy" = "packages/proxy"
+"swipedeck.cli" = "packages/cli"
+"swipedeck.mcp" = "packages/mcp"
+
+[tool.setuptools.package-data]
+"swipedeck.core" = ["viewer/*.html", "viewer/*.js"]
+"swipedeck.proxy" = ["static/*.js"]

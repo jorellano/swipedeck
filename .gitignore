@@ -1,0 +1,30 @@
+# Environment & secrets
+.env
+.env.*
+!.env.example
+*.secret
+*.key
+*.pem
+
+# Runtime data & logs
+data/
+confirms.jsonl
+confirm.log
+*.log
+*.bak
+*.bak-*
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+dist/
+build/
+.pytest_cache/
+
+# OS / editors
+.DS_Store
+.vscode/
+.idea/

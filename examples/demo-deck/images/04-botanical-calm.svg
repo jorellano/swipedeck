@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 960" width="540" height="960">
+  <rect width="540" height="960" fill="#f3f6f1"/>
+  <text x="40" y="64" font-family="Helvetica, Arial, sans-serif" font-size="13" letter-spacing="3" fill="#3f5a48">VERDANT</text>
+  <text x="500" y="64" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#3f5a48" text-anchor="end">About · Journal · Visit</text>
+  <path d="M120 520 L120 330 A150 150 0 0 1 420 330 L420 520 Z" fill="#dfe8dc"/>
+  <path d="M160 520 L160 344 A110 110 0 0 1 380 344 L380 520 Z" fill="none" stroke="#3f5a48" stroke-width="1" opacity="0.6"/>
+  <path d="M270 500 C270 420 250 360 214 318" fill="none" stroke="#3f5a48" stroke-width="1.5"/>
+  <path d="M262 452 C232 446 214 428 208 402 C236 404 256 422 262 452 Z" fill="#8fae8f"/>
+  <path d="M268 410 C296 402 312 384 316 358 C290 362 272 380 268 410 Z" fill="#8fae8f"/>
+  <path d="M256 372 C232 366 220 350 218 330 C238 334 252 348 256 372 Z" fill="#6f9470"/>
+  <line x1="120" y1="520" x2="420" y2="520" stroke="#3f5a48" stroke-width="1"/>
+  <text x="270" y="612" font-family="Georgia, 'Iowan Old Style', 'Times New Roman', serif" font-size="46" fill="#1e2d24" text-anchor="middle">Grow slowly.</text>
+  <text x="270" y="656" font-family="Georgia, 'Iowan Old Style', 'Times New Roman', serif" font-size="22" font-style="italic" fill="#4f6b58" text-anchor="middle">Plants, pottery, and patient rooms</text>
+  <rect x="186" y="700" width="168" height="50" rx="25" fill="none" stroke="#3f5a48" stroke-width="1.2"/>
+  <text x="270" y="732" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1e2d24" text-anchor="middle">Plan a visit</text>
+  <line x1="40" y1="800" x2="500" y2="800" stroke="#d3ddcf" stroke-width="1"/>
+  <text x="110" y="840" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#4f6b58" text-anchor="middle">Seasonal</text>
+  <text x="270" y="840" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#4f6b58" text-anchor="middle">Handmade</text>
+  <text x="430" y="840" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#4f6b58" text-anchor="middle">Local</text>
+  <line x1="40" y1="884" x2="500" y2="884" stroke="#d3ddcf" stroke-width="1"/>
+  <text x="40" y="916" font-family="Helvetica, Arial, sans-serif" font-size="13" letter-spacing="2.2" fill="#1e2d24" opacity="0.55">04 / 05 · BOTANICAL CALM</text>
+  <text x="500" y="916" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1e2d24" opacity="0.45" text-anchor="end">Design direction study</text>
+</svg>

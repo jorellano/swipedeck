@@ -1,0 +1,36 @@
+services:
+  swipedeck:
+    build:
+      context: ../..
+      dockerfile: deploy/docker/Dockerfile
+    env_file:
+      - ../../.env
+    environment:
+      SWIPE_BACKEND: server
+      SWIPE_HOST: 0.0.0.0
+      SWIPE_PORT: 8080
+      SWIPE_DATA_DIR: /data
+      SWIPE_SITE_DIR: /site
+    volumes:
+      - swipedeck_data:/data
+      - swipedeck_site:/site
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2-alpine
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - swipedeck
+    restart: unless-stopped
+
+volumes:
+  swipedeck_data:
+  swipedeck_site:
+  caddy_data:
+  caddy_config:

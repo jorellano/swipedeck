@@ -1,0 +1,76 @@
+openapi: 3.1.0
+info:
+  title: SwipeDeck API
+  version: 0.1.0
+  description: Create mobile swipe review decks and read structured Yes/No/Skip/Other picks.
+paths:
+  /health:
+    get:
+      summary: Server health check
+      responses:
+        "200":
+          description: Healthy
+  /api/v1/decks:
+    get:
+      summary: List decks
+      responses:
+        "200":
+          description: Deck list
+    post:
+      summary: Create a deck
+      responses:
+        "201":
+          description: Deck created
+  /api/v1/decks/{deck_id}:
+    get:
+      summary: Get deck JSON
+      parameters:
+        - name: deck_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Deck object
+    delete:
+      summary: Delete a deck
+      parameters:
+        - name: deck_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Deleted
+  /api/v1/decks/{deck_id}/picks:
+    get:
+      summary: Get structured picks for a deck
+      parameters:
+        - name: deck_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Picks object
+  /api/v1/decks/{deck_id}/links:
+    post:
+      summary: Create an expiring owner or guest review link
+      parameters:
+        - name: deck_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "201":
+          description: Review link created
+  /api/confirm:
+    post:
+      summary: Submit viewer picks for a deck
+      responses:
+        "200":
+          description: Confirm recorded

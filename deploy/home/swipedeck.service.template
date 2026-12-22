@@ -1,0 +1,15 @@
+[Unit]
+Description=SwipeDeck Home Server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=__USER__
+WorkingDirectory=__WORKDIR__
+ExecStart=__PYTHON_BIN__ -m swipedeck serve
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

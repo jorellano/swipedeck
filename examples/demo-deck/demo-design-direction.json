@@ -1,0 +1,64 @@
+{
+  "id": "demo-design-direction",
+  "title": "Studio Landing Page — Design Direction",
+  "intro_title": "Pick a visual direction",
+  "summary": "Start with 5 design directions instead of reprompting from scratch. Swipe right for Yes, left for No, or tap Skip.",
+  "owner": "assistant",
+  "cards": [
+    {
+      "id": "warm-editorial",
+      "label": "Warm Editorial",
+      "note": "Cream paper canvas, crisp serif headline, terracotta action button.",
+      "image": "/swipe/decks/images/01-warm-editorial.svg",
+      "tags": [
+        "editorial",
+        "warm-palette",
+        "serif"
+      ]
+    },
+    {
+      "id": "swiss-minimal",
+      "label": "Swiss Minimal",
+      "note": "High-contrast monochrome grid, geometric sans type, cobalt accent.",
+      "image": "/swipe/decks/images/02-swiss-minimal.svg",
+      "tags": [
+        "minimal",
+        "grid",
+        "big-type"
+      ]
+    },
+    {
+      "id": "monochrome-gallery",
+      "label": "Monochrome Gallery",
+      "note": "White space, hairline frames, museum captions, quiet serif type.",
+      "image": "/swipe/decks/images/03-dark-tactile.svg",
+      "tags": [
+        "monochrome",
+        "gallery",
+        "whitespace"
+      ]
+    },
+    {
+      "id": "botanical-calm",
+      "label": "Botanical Calm",
+      "note": "Soft sage palette, rounded cards, relaxed spacing for slow reading.",
+      "image": "/swipe/decks/images/04-botanical-calm.svg",
+      "tags": [
+        "calm",
+        "organic",
+        "light"
+      ]
+    },
+    {
+      "id": "bold-poster",
+      "label": "Bold Poster",
+      "note": "Vibrant yellow canvas, heavy ink borders, high-energy poster type.",
+      "image": "/swipe/decks/images/05-bold-brutalist.svg",
+      "tags": [
+        "bold-color",
+        "big-type",
+        "poster"
+      ]
+    }
+  ]
+}

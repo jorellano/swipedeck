@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 960" width="540" height="960">
+  <rect width="540" height="960" fill="#ffffff"/>
+  <text x="270" y="66" font-family="Georgia, 'Iowan Old Style', 'Times New Roman', serif" font-size="18" letter-spacing="6" fill="#111111" text-anchor="middle">ATELIER</text>
+  <line x1="40" y1="90" x2="500" y2="90" stroke="#e5e5e5" stroke-width="1"/>
+  <rect x="96" y="132" width="348" height="420" fill="none" stroke="#111111" stroke-width="1"/>
+  <rect x="120" y="156" width="300" height="372" fill="#f4f4f3"/>
+  <circle cx="270" cy="342" r="92" fill="none" stroke="#111111" stroke-width="1"/>
+  <line x1="178" y1="342" x2="362" y2="342" stroke="#111111" stroke-width="0.5" opacity="0.5"/>
+  <line x1="270" y1="250" x2="270" y2="434" stroke="#111111" stroke-width="0.5" opacity="0.5"/>
+  <text x="96" y="584" font-family="Georgia, 'Iowan Old Style', 'Times New Roman', serif" font-size="15" font-style="italic" fill="#111111">Plate I — Study in proportion</text>
+  <text x="444" y="584" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#8f8f8f" text-anchor="end">2026</text>
+  <text x="40" y="690" font-family="Georgia, 'Iowan Old Style', 'Times New Roman', serif" font-size="44" fill="#111111">Quiet objects,</text>
+  <text x="40" y="742" font-family="Georgia, 'Iowan Old Style', 'Times New Roman', serif" font-size="44" fill="#111111">careful space.</text>
+  <line x1="40" y1="782" x2="180" y2="782" stroke="#111111" stroke-width="1"/>
+  <text x="40" y="820" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#5f5f5f">View the collection</text>
+  <text x="176" y="820" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#111111">→</text>
+  <line x1="40" y1="884" x2="500" y2="884" stroke="#e5e5e5" stroke-width="1"/>
+  <text x="40" y="916" font-family="Helvetica, Arial, sans-serif" font-size="13" letter-spacing="2.2" fill="#111111" opacity="0.55">03 / 05 · MONOCHROME GALLERY</text>
+  <text x="500" y="916" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#111111" opacity="0.45" text-anchor="end">Design direction study</text>
+</svg>
