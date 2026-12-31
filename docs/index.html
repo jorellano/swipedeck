@@ -3,340 +3,479 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>SwipeDeck — Live Interactive Demo</title>
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0b0c10">
+<title>SwipeDeck Demo</title>
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+<link rel="preload" as="image" href="./cards/01-logo.webp" type="image/webp">
+<link rel="preload" as="image" href="./cards/02-headline.webp" type="image/webp">
+<link rel="preload" as="image" href="./cards/04-hero.webp" type="image/webp">
 <style>
-  :root{
-    --bg:#ffffff; --surface:#ffffff; --subtle:#f4f4f3; --soft:#fafafa;
-    --ink:#111111; --ink2:#5f5f5f; --ink3:#8f8f8f;
-    --line:#e5e5e5; --line2:#eeeeee; --line3:#cfcfcf;
-    --yes:#157a3c; --no:#b42318; --skip:#9a6700;
-    --yes-bg:#eef6f0; --no-bg:#fbeeed; --skip-bg:#fbf4e6;
-    --sans:Inter,-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-    --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
-  }
-  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;padding:0;height:100%;background:var(--bg);color:var(--ink);font-family:var(--sans);overflow:hidden;-webkit-font-smoothing:antialiased}
-  #app{display:flex;flex-direction:column;height:100dvh;max-width:520px;margin:0 auto;padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom);background:var(--bg)}
-  header{display:flex;align-items:center;justify-content:space-between;padding:16px 2px 12px;gap:12px;min-height:50px;border-bottom:1px solid var(--line)}
-  header .brand{display:flex;align-items:center;gap:8px;min-width:0}
-  header .brand-logo{display:block;height:26px;width:26px;flex-shrink:0}
-  header h1{margin:0;font-size:15px;font-weight:600;letter-spacing:-0.01em;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  header .count{font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink3);flex-shrink:0;font-variant-numeric:tabular-nums}
-  header .count.summary{color:var(--ink)}
-  #stage{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden;margin-top:12px}
-  .card{position:absolute;inset:0;margin:auto;width:100%;max-width:440px;height:100%;max-height:760px;background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 1px 2px rgba(17,17,17,.04),0 10px 28px rgba(17,17,17,.06);display:flex;flex-direction:column;touch-action:none;user-select:none;transition:transform .2s ease,opacity .2s ease}
-  .card.back{transform:scale(.96) translateY(10px);opacity:.6;pointer-events:none;background:var(--soft)}
-  .card.dragging{transition:none}
-  .card-media{position:relative;flex:1;min-height:0;background:var(--soft);display:flex;align-items:center;justify-content:center;overflow:hidden}
-  .card img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
-  .card-text-only{padding:32px 26px;text-align:left;width:100%;display:flex;flex-direction:column;justify-content:center;gap:14px}
-  .card-text-only h2{margin:0;font-family:var(--serif);font-size:30px;line-height:1.15;font-weight:500;letter-spacing:-0.015em;color:var(--ink)}
-  .card-text-only p{margin:0;font-size:17px;line-height:1.5;color:var(--ink2)}
-  .badge{position:absolute;top:18px;padding:6px 12px;border-radius:6px;font-size:14px;font-weight:700;letter-spacing:.14em;border:1.5px solid;background:rgba(255,255,255,.94);opacity:0;pointer-events:none;z-index:10}
-  .badge.yes{left:18px;color:var(--yes);border-color:var(--yes);transform:rotate(-8deg)}
-  .badge.no{right:18px;color:var(--no);border-color:var(--no);transform:rotate(8deg)}
-  .badge.skip{left:50%;transform:translateX(-50%);color:var(--skip);border-color:var(--skip)}
-  #lab{padding:14px 18px 16px;background:var(--surface);border-top:1px solid var(--line);color:var(--ink)}
-  #lab b{display:block;font-family:var(--serif);font-size:21px;line-height:1.2;font-weight:500;letter-spacing:-0.01em;margin-bottom:4px;color:var(--ink)}
-  #lab span{display:block;font-size:14.5px;line-height:1.4;color:var(--ink2)}
-  #controls{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:18px;padding:14px 8px 18px}
-  #controls.hidden{display:none}
-  .kbd-hint{display:none;width:100%;text-align:center;font-size:12px;letter-spacing:.04em;color:var(--ink3);margin-top:-4px}
-  @media (min-width:768px){ #controls:not(.hidden) .kbd-hint{display:block} }
-  .round{width:62px;height:62px;border-radius:50%;border:1px solid var(--line);background:var(--surface);font-size:22px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 2px rgba(17,17,17,.05);transition:transform .12s ease,background .12s ease}
-  .round:active{transform:scale(.94)}
-  .round.small{width:46px;height:46px;font-size:17px;background:var(--subtle);color:var(--ink2);border-color:var(--line)}
-  .btn-no{color:var(--no);border:1.5px solid var(--no);background:var(--surface)}
-  .btn-skip{color:var(--skip);border:1.5px solid var(--skip);background:var(--surface);width:54px;height:54px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
-  .btn-yes{color:var(--yes);border:1.5px solid var(--yes);background:var(--surface)}
-  .screen{position:absolute;inset:0;background:var(--bg);z-index:30;display:none;flex-direction:column;padding:22px 2px 16px;overflow-y:auto;gap:14px}
-  .screen.show{display:flex}
-  .screen h2{margin:0 0 4px;font-family:var(--serif);font-size:32px;line-height:1.1;font-weight:500;letter-spacing:-0.02em;color:var(--ink)}
-  .screen p{margin:0;font-size:16px;line-height:1.55;color:var(--ink2)}
-  .group{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
-  .group h3{margin:0 0 8px;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.14em;color:var(--ink3)}
-  .group ul{margin:0;padding-left:18px;font-size:16px;line-height:1.55;color:var(--ink)}
-  .group.yes h3{color:var(--yes)}
-  .group.no h3{color:var(--no)}
-  .group.skip h3{color:var(--skip)}
-  textarea{width:100%;min-height:84px;border-radius:12px;border:1px solid var(--line);background:var(--soft);color:var(--ink);padding:12px;font:inherit;font-size:16px;resize:vertical}
-  textarea::placeholder{color:var(--ink3)}
-  textarea:focus{outline:none;border-color:var(--ink);background:var(--surface)}
-  .actions{display:flex;flex-direction:column;gap:10px;margin-top:4px}
-  .btn{width:100%;min-height:52px;border-radius:999px;border:1px solid transparent;font-size:16px;font-weight:600;letter-spacing:-0.005em;cursor:pointer;padding:12px 18px;transition:transform .12s ease}
-  .btn:active{transform:scale(.985)}
-  .btn-primary{background:var(--ink);color:#ffffff}
-  .btn-secondary{background:var(--surface);color:var(--ink);border-color:var(--line3)}
-  .status{font-size:14px;color:var(--ink2);text-align:center;min-height:22px}
-  .target-progress{display:none;margin:0;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font-size:13.5px;line-height:1.5;text-align:center;letter-spacing:.01em}
-  .target-progress.show{display:block}
-  .status.ok{color:var(--yes);font-weight:600}
-  .status.err{color:var(--no);font-weight:600}
-  .pill-btn{border:1px solid var(--line);border-radius:999px;padding:6px 12px;background:var(--surface);color:var(--ink);font-size:13px;font-weight:600;cursor:pointer}
-  .demo-banner{font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3);text-align:center;padding:10px 0 0}
-  .demo-banner a{color:inherit;text-decoration:underline;text-underline-offset:2px}
-  .payload-preview{margin:8px 0 0;padding:12px;border-radius:12px;background:#f4f4f3;border:1px solid #e5e5e5;color:#111111;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;line-height:1.45;white-space:pre-wrap;word-break:break-word;overflow-x:auto}
+/* Critical: dark from the first byte, start screen is plain HTML so it paints before any script runs. */
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#0b0c10;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter","Segoe UI",Roboto,sans-serif;overflow:hidden;overscroll-behavior:none;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:#fff;border:0;cursor:pointer}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+header{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;padding:10px 16px 6px;gap:12px}
+.brand{display:flex;align-items:center;gap:8px;min-width:0}
+.brand-logo{display:block;width:22px;height:22px;flex:0 0 auto;border-radius:6px}
+.title{font-size:15px;font-weight:600;letter-spacing:.2px;opacity:.94;white-space:nowrap}
+.count{font-size:13px;opacity:.75;font-variant-numeric:tabular-nums;flex:0 0 auto}
+.bar{height:3px;margin:0 16px 4px;background:rgba(255,255,255,.14);border-radius:3px;overflow:hidden;flex:0 0 auto}
+.bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffd36e,#ff9f5a);transition:width .3s}
+
+/* ---------- Start screen ---------- */
+#start{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(10px,2.2vh,26px);padding:6px 16px 16px;text-align:center}
+.flow{display:flex;align-items:center;justify-content:center;gap:clamp(6px,2vw,28px);width:100%;max-width:980px;flex:0 1 auto;min-height:0}
+.col{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0}
+.cap{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.62);white-space:nowrap}
+.arrow{position:relative;z-index:4;flex:0 0 auto;color:rgba(255,255,255,.45);font-size:26px;line-height:1;margin-bottom:22px}
+.thumb{display:block;flex:0 0 auto;aspect-ratio:720/1560;border-radius:10px;overflow:hidden;background:#15171d;box-shadow:0 10px 24px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.14)}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.pile{position:relative;width:clamp(120px,30vw,250px);height:clamp(150px,30vh,330px)}
+.pile .thumb{position:absolute;left:50%;top:50%;height:78%;margin:0}
+.pile .t1{transform:translate(-66%,-56%) rotate(-16deg);opacity:.8}
+.pile .t2{transform:translate(-30%,-62%) rotate(9deg)}
+.pile .t3{transform:translate(-60%,-40%) rotate(-5deg)}
+.pile .t4{transform:translate(-30%,-44%) rotate(17deg);opacity:.9}
+.pile .t5{transform:translate(-50%,-50%) rotate(-9deg)}
+.pile .t6{transform:translate(-40%,-36%) rotate(4deg)}
+.swipevis{overflow:visible;position:relative;width:clamp(96px,22vw,190px);height:clamp(150px,30vh,330px);display:flex;align-items:center;justify-content:center}
+.swipevis .under{position:absolute;height:84%;transform:scale(.92) translateY(6px);opacity:.45}
+.swipevis .fly{position:absolute;height:90%;animation:fly 3.6s ease-in-out infinite}
+.swipevis .hint{position:absolute;bottom:-14px;top:auto;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:18px;font-weight:800;background:#0b0c10;z-index:3}
+.swipevis .hx{left:2px;color:#f87171;box-shadow:inset 0 0 0 2px #f87171;animation:hintx 3.6s ease-in-out infinite}
+.swipevis .hy{right:2px;color:#34d399;box-shadow:inset 0 0 0 2px #34d399;animation:hinty 3.6s ease-in-out infinite}
+.fly .stamp{position:absolute;top:10px;padding:2px 7px;border:2px solid;border-radius:6px;font-weight:800;font-size:13px;letter-spacing:1px;opacity:0;background:rgba(0,0,0,.35)}
+.fly .stamp.yes{left:8px;color:#34d399;border-color:#34d399;transform:rotate(-14deg);animation:hinty 3.6s ease-in-out infinite}
+.fly .stamp.no{right:8px;color:#f87171;border-color:#f87171;transform:rotate(14deg);animation:hintx 3.6s ease-in-out infinite}
+@keyframes fly{0%,30%{transform:translateX(0) rotate(0);opacity:1}46%{transform:translateX(34%) rotate(12deg);opacity:0}47%{transform:translateX(0) rotate(0);opacity:0}54%,64%{transform:translateX(0) rotate(0);opacity:1}80%{transform:translateX(-34%) rotate(-12deg);opacity:0}81%{transform:translateX(0) rotate(0);opacity:0}88%,100%{transform:translateX(0) rotate(0);opacity:1}}
+@keyframes hinty{0%,30%{opacity:.6}42%,50%{opacity:1}60%,100%{opacity:.6}}
+@keyframes hintx{0%,64%{opacity:.6}76%,84%{opacity:1}92%,100%{opacity:.6}}
+.kept{display:flex;gap:6px;align-items:flex-end;height:clamp(150px,30vh,330px);padding-bottom:0}
+.kept .thumb{height:84%}
+.kept .k{display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.kept .k span{font-size:11.5px;font-weight:600;color:#d7fbe8;white-space:nowrap}
+.kept .k span::before{content:"\2713 ";color:#34d399}
+.kept .thumb{box-shadow:0 10px 24px rgba(0,0,0,.5),0 0 0 2px rgba(52,211,153,.7)}
+#start h1{margin:0;font-size:clamp(26px,4.6vw,52px);line-height:1.05;letter-spacing:-.025em;font-weight:800;max-width:16ch}
+#start h1 span{color:#ffd36e}
+#startBtn{flex:0 0 auto;min-height:60px;padding:0 44px;border-radius:999px;font-size:20px;font-weight:800;letter-spacing:.01em;color:#1a1205;background:linear-gradient(135deg,#ffd36e,#ff9f5a);box-shadow:0 14px 34px rgba(255,170,80,.28);transition:transform .12s}
+#startBtn:active{transform:scale(.97)}
+#startBtn:focus-visible,.round:focus-visible,#controls button:focus-visible,#summary button:focus-visible{outline:3px solid #ffd36e;outline-offset:3px}
+.startnote{margin:0;font-size:13px;color:rgba(255,255,255,.6)}
+
+/* ---------- Deck ---------- */
+#bg{position:fixed;inset:-40px;background-size:cover;background-position:center;filter:blur(46px) saturate(1.4) brightness(.4);transform:scale(1.1);pointer-events:none;opacity:0;transition:opacity .3s}
+body.playing #bg{opacity:1}
+#lab{flex:0 0 auto;text-align:center;padding:6px 16px 4px}
+#lab b{display:inline-block;font-size:14px;letter-spacing:.08em;text-transform:uppercase;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+#stage{flex:1 1 auto;min-height:0;position:relative;margin:6px 0}
+.card{position:absolute;top:0;bottom:0;left:50%;aspect-ratio:720/1560;max-width:calc(100vw - 20px);height:100%;transform:translateX(-50%);border-radius:24px;overflow:hidden;background:#15171d;box-shadow:0 20px 50px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.1);touch-action:none;user-select:none;-webkit-user-select:none;will-change:transform;cursor:grab}
+.card img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;-webkit-user-drag:none}
+.card.back{pointer-events:none}
+.kind{position:absolute;top:12px;left:12px;z-index:6;padding:5px 11px;border-radius:999px;background:rgba(8,10,14,.8);color:#fff;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;pointer-events:none;border:1px solid rgba(255,255,255,.2)}
+.stamp{position:absolute;top:52px;padding:6px 16px;border:4px solid;border-radius:12px;font-weight:800;font-size:32px;letter-spacing:2px;opacity:0;pointer-events:none;background:rgba(0,0,0,.3);z-index:10}
+.stamp.yes{left:18px;color:#34d399;border-color:#34d399;transform:rotate(-14deg)}
+.stamp.no{right:18px;color:#f87171;border-color:#f87171;transform:rotate(14deg)}
+.swipe-hint{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);z-index:12;padding:7px 15px;border-radius:999px;background:rgba(11,12,16,.82);color:#fff;font-size:12.5px;font-weight:600;letter-spacing:.06em;white-space:nowrap;pointer-events:none;border:1px solid rgba(255,255,255,.18);transition:opacity .45s ease}
+.swipe-hint.hide{opacity:0}
+#controls{flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:14px;padding:10px 14px 14px}
+.round{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 2px currentColor;transition:transform .12s,background .12s}
+.round:active{transform:scale(.92)}
+.round svg{width:28px;height:28px}
+#no{color:#f87171}#no:active{background:rgba(248,113,113,.2)}
+#yes{color:#34d399}#yes:active{background:rgba(52,211,153,.2)}
+#undo{width:44px;height:44px;color:#cbd5e1}
+#undo svg{width:20px;height:20px}
+#undo:disabled{opacity:.3;cursor:default}
+#skip,#otherBtn{min-height:44px;padding:0 14px;border-radius:999px;font-size:14px;font-weight:600;background:rgba(255,255,255,.1);color:#e2e8f0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)}
+#otherBtn.has-note{color:#34d399;box-shadow:inset 0 0 0 1px rgba(52,211,153,.55);background:rgba(52,211,153,.14)}
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 96px);transform:translateX(-50%);z-index:35;display:none;padding:10px 16px;border-radius:999px;font-size:13.5px;font-weight:600;background:rgba(20,22,28,.94);box-shadow:0 6px 20px rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.12);white-space:nowrap}
+#toast.show{display:block}
+
+/* ---------- Your picks ---------- */
+#summary{position:absolute;inset:0;overflow:auto;padding:6px 18px 24px;display:none;-webkit-overflow-scrolling:touch}
+#summary h1{font-size:30px;margin:6px 0 2px;letter-spacing:-.02em}
+#summary p.counts{margin:0 0 14px;font-size:15px;color:rgba(255,255,255,.78);font-variant-numeric:tabular-nums}
+.liked-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+@media (min-width:700px){.liked-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}}
+.liked-item{display:flex;flex-direction:column;border-radius:14px;overflow:hidden;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+.liked-thumb{aspect-ratio:720/1100;background:#0e1016;overflow:hidden}
+.liked-thumb img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.liked-title{padding:7px 8px;font-size:12.5px;font-weight:600;line-height:1.3;color:#f8fafc}
+.liked-empty{padding:18px 14px;border-radius:16px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);text-align:center;margin-bottom:14px;font-size:15px;color:rgba(255,255,255,.82)}
+.feeds{margin:4px 0 14px;padding:12px 14px;border-radius:16px;background:rgba(255,211,110,.07);box-shadow:inset 0 0 0 1px rgba(255,211,110,.28)}
+.feeds h2{font-size:11.5px;letter-spacing:1.3px;text-transform:uppercase;margin:0 0 8px;color:#ffd36e}
+.feeds ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:7px}
+.feeds li{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.08);font-size:13px}
+.feeds li b{color:#ffd36e;font-weight:700}
+.feeds .none{opacity:.6;font-size:13px}
+.closing{margin:0 0 16px;font-size:17px;line-height:1.4;font-weight:600;letter-spacing:-.005em}
+.onote label{display:block;font-size:12.5px;font-weight:600;margin:0 0 6px;opacity:.85}
+.onote textarea,.sheet textarea{display:block;width:100%;min-height:64px;font:inherit;font-size:15px;line-height:1.35;color:#fff;background:#0b0c10;border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:10px 12px;resize:none;outline:none}
+.onote textarea:focus,.sheet textarea:focus{border-color:#34d399}
+.row{display:flex;gap:10px;margin-top:12px}
+.row button{flex:1;min-height:48px;padding:12px;border-radius:14px;font-size:15px;font-weight:700;background:rgba(255,255,255,.1)}
+.row #resetBtn{color:#1a1205;background:linear-gradient(135deg,#ffd36e,#ff9f5a)}
+.group{margin:14px 0 0}
+.group h2{font-size:11.5px;letter-spacing:1.3px;text-transform:uppercase;margin:0 0 7px;opacity:.68}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{padding:6px 11px;border-radius:999px;font-size:13px;background:rgba(248,113,113,.12);box-shadow:inset 0 0 0 1px rgba(248,113,113,.35)}
+.none{opacity:.5;font-size:13px}
+.fine{margin-top:14px;font-size:12px;opacity:.58;line-height:1.45}
+#otherSheet{position:fixed;inset:0;z-index:40;display:none;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.6)}
+#otherSheet.open{display:flex}
+.sheet{width:100%;max-width:540px;background:#15171d;border-radius:24px 24px 0 0;padding:18px 18px calc(env(safe-area-inset-bottom) + 16px);box-shadow:0 -10px 40px rgba(0,0,0,.55)}
+.sheet h2{margin:2px 0 4px;font-size:20px}
+.sheet p{margin:0 0 10px;font-size:13.5px;opacity:.72}
+.sheet .srow{display:flex;gap:10px;margin-top:12px}
+.sheet .srow button{min-height:48px;border-radius:14px;font-size:16px;font-weight:700}
+#otherSkip{flex:0 0 38%;background:rgba(255,255,255,.1)}
+#otherSave{flex:1;color:#06210f;background:linear-gradient(135deg,#34d399,#60a5fa)}
+#controls.deck-only,#lab.deck-only{display:none}
+body.playing #controls.deck-only{display:flex}
+body.playing #lab.deck-only{display:none} /* kind label lives on the card */
+body.playing #start{display:none}
+body.results #controls,body.results #lab{display:none!important}
+html.embed header{padding:8px 14px 4px}
+html.embed #controls{padding:8px 10px 10px;gap:12px}
+html.embed .round{width:58px;height:58px}
+html.embed #undo{width:42px;height:42px}
+@media (max-height:620px){
+  #start{gap:8px;padding-bottom:10px}
+  .pile,.swipevis,.kept{height:clamp(110px,27vh,200px)}
+  #start h1{font-size:clamp(22px,4vw,34px)}
+  #startBtn{min-height:52px;font-size:18px}
+  .cap{font-size:11px}
+}
+@media (max-width:560px){.kept .k:nth-child(3){display:none}.flow{padding:0 6px;overflow:hidden}.pile .thumb{height:62%}.kept .thumb{height:70%}.pile .thumb{height:70%}.pile{width:clamp(110px,31vw,200px)}.swipevis{width:clamp(84px,20vw,150px)}.arrow{font-size:20px}.flow{gap:6px}.kept .thumb{height:80%}}
+@media (min-width:700px){.pile{width:250px}.swipevis{width:170px}.pile,.swipevis,.kept{height:250px}.flow{gap:26px}}
+@media (max-width:380px){.kept .k span{font-size:10.5px}.cap{letter-spacing:.04em}}
+@media (prefers-reduced-motion:reduce){.swipevis .fly,.swipevis .hint,.fly .stamp,.bar>i,#bg,.swipe-hint{animation:none;transition:none}.fly .stamp.yes{opacity:0}}
+@media (max-width:560px){.pile{width:clamp(118px,32vw,170px)}.pile .thumb{height:58%}.kept{flex:0 0 auto}.kept .thumb{height:62%}.swipevis{width:clamp(80px,19vw,120px)}}
+
+@media (max-width:340px){.pile{width:92px}.swipevis{width:64px}.flow{gap:4px;padding:0 4px}.kept .thumb{height:54%}.pile .thumb{height:54%}}
+
+@media (max-width:430px){
+  .flow{gap:4px;padding:0 2px;overflow:hidden}
+  .arrow{font-size:15px;margin-bottom:16px}
+  .pile{width:27vw}
+  .swipevis{width:18vw}
+  .pile .thumb{height:56%}
+  .kept .thumb{height:auto;width:17.5vw}
+  .kept{gap:4px}
+}
+
+@media (max-width:560px){.flow{overflow:visible}}
+
+@media (max-width:340px){.kept .thumb{width:15vw}.pile{width:25vw}.swipevis{width:17vw}}
+/* Full desktop width: keep the results in a centered column so kept cards stay readable. */
+@media (min-width:760px){#summary{padding-left:max(18px, calc((100% - 720px) / 2));padding-right:max(18px, calc((100% - 720px) / 2))}}
 </style>
 </head>
 <body>
+<script>if(new URLSearchParams(location.search).has('embed'))document.documentElement.classList.add('embed');</script>
+<div id="bg"></div>
 <div id="app">
-  <div class="demo-banner">Static browser demo — zero backend required · <a href="https://github.com/jorellano/swipedeck" target="_blank" rel="noopener">GitHub</a></div>
   <header>
-    <div class="brand"><img class="brand-logo" src="./logo.svg" alt="SwipeDeck logo" width="26" height="26"><h1 id="deckTitle">SwipeDeck Demo</h1></div>
-    <span class="count" id="counter">0 / 10</span>
+    <div class="brand"><img class="brand-logo" src="./logo.svg" alt="SwipeDeck logo" width="22" height="22"><div class="title" id="title">SwipeDeck Demo</div></div>
+    <div class="count" id="count">10 cards</div>
   </header>
+  <div class="bar"><i id="prog"></i></div>
 
+  <section id="start" aria-labelledby="startTitle">
+    <div class="flow" aria-hidden="true">
+      <div class="col">
+        <div class="pile">
+          <div class="thumb t1"><img src="./cards/03-app.webp" alt="" width="720" height="1560" decoding="async"></div>
+          <div class="thumb t2"><img src="./cards/09-poster.webp" alt="" width="720" height="1560" decoding="async"></div>
+          <div class="thumb t3"><img src="./cards/06-palette.webp" alt="" width="720" height="1560" decoding="async"></div>
+          <div class="thumb t4"><img src="./cards/10-chart.webp" alt="" width="720" height="1560" decoding="async"></div>
+          <div class="thumb t5"><img src="./cards/08-icons.webp" alt="" width="720" height="1560" decoding="async"></div>
+          <div class="thumb t6"><img src="./cards/07-type.webp" alt="" width="720" height="1560" decoding="async"></div>
+        </div>
+        <div class="cap">AI options</div>
+      </div>
+      <div class="arrow">&rarr;</div>
+      <div class="col">
+        <div class="swipevis">
+          <div class="thumb under"><img src="./cards/05-photo.webp" alt="" width="720" height="1560" decoding="async"></div>
+          <div class="thumb fly"><img src="./cards/02-headline.webp" alt="" width="720" height="1560"><div class="stamp yes">YES</div><div class="stamp no">NO</div></div>
+          <div class="hint hx">&#10007;</div>
+          <div class="hint hy">&#10003;</div>
+        </div>
+        <div class="cap">One swipe</div>
+      </div>
+      <div class="arrow">&rarr;</div>
+      <div class="col">
+        <div class="kept">
+          <div class="k"><div class="thumb"><img src="./cards/01-logo.webp" alt="" width="720" height="1560"></div><span>Logo</span></div>
+          <div class="k"><div class="thumb"><img src="./cards/04-hero.webp" alt="" width="720" height="1560"></div><span>Hero</span></div>
+          <div class="k"><div class="thumb"><img src="./cards/06-palette.webp" alt="" width="720" height="1560"></div><span>Palette</span></div>
+        </div>
+        <div class="cap">Kept picks</div>
+      </div>
+    </div>
+    <h1 id="startTitle">AI makes slop. <span>Swiping finds the direction.</span></h1>
+    <button type="button" id="startBtn">Start swiping</button>
+    <p class="startnote">10 sample cards &middot; swipe right for Yes, left for No</p>
+  </section>
+
+  <div id="lab" class="deck-only"><b id="lb"></b></div>
   <div id="stage">
-    <div id="introScreen" class="screen show">
-      <h2 id="introTitle">Swipe Yes or No.</h2>
-      <p id="introSummary">10 quick agent decisions. Right = Yes, Left = No.</p>
-      <div class="actions" style="margin-top:auto">
-        <button type="button" class="btn btn-primary" id="startBtn">Start swiping (10 cards)</button>
-      </div>
-    </div>
-
-    <div id="summaryScreen" class="screen">
-      <h2>Your Picks (Static Demo)</h2>
-      <p class="target-progress" id="targetProgress" aria-live="polite"></p>
-      <div class="group yes"><h3>Yes (<span id="yesCount">0</span>)</h3><ul id="yesList"></ul></div>
-      <div class="group no"><h3>No (<span id="noCount">0</span>)</h3><ul id="noList"></ul></div>
-      <div class="group skip"><h3>Skipped (<span id="skipCount">0</span>)</h3><ul id="skipList"></ul></div>
-      <div class="group">
-        <h3>Other note (optional)</h3>
-        <textarea id="otherInput" placeholder="Add a custom note or alternative idea..."></textarea>
-      </div>
-      <div class="actions">
-        <button type="button" class="btn btn-primary" id="confirmBtn">Confirm &amp; send to agent</button>
-        <button type="button" class="btn btn-secondary" id="copyBtn">Copy picks JSON</button>
-        <button type="button" class="btn btn-secondary" id="restartBtn">Swipe again</button>
-      </div>
-      <div class="status" id="confirmStatus" aria-live="polite">In a live SwipeDeck install, tapping Confirm sends a signed webhook back to your AI agent.</div>
-      <pre class="payload-preview" id="payloadPreview" hidden></pre>
-    </div>
+    <div id="summary"></div>
   </div>
-
-  <div id="controls">
-    <button type="button" class="round small" id="undoBtn" aria-label="Undo">&#8630;</button>
-    <button type="button" class="round btn-no" id="noBtn" aria-label="No">&#10005;</button>
-    <button type="button" class="round btn-skip" id="skipBtn" aria-label="Skip">Skip</button>
-    <button type="button" class="round btn-yes" id="yesBtn" aria-label="Yes">&#10003;</button>
-    <div class="kbd-hint" aria-hidden="true">&#8592; No &#183; &#8594; Yes &#183; &#8595; Skip &#183; Z Undo</div>
+  <div id="controls" class="deck-only">
+    <button type="button" class="round" id="undo" aria-label="Undo" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+    <button type="button" class="round" id="no" aria-label="No"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <button type="button" id="skip" aria-label="Skip this card">Skip</button>
+    <button type="button" id="otherBtn" aria-label="Other: write your own answer">Other</button>
+    <button type="button" class="round" id="yes" aria-label="Yes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+  </div>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="otherSheet" role="dialog" aria-modal="true" aria-labelledby="otherTitle">
+  <div class="sheet">
+    <h2 id="otherTitle">Other: your own answer</h2>
+    <p>Write it in your own words. It stays in this browser with your picks.</p>
+    <textarea id="otherInput" rows="3" maxlength="2000" placeholder="Type your idea or feedback..." aria-label="Your own answer"></textarea>
+    <div class="srow"><button type="button" id="otherSkip">Cancel</button><button type="button" id="otherSave">Save note</button></div>
   </div>
 </div>
 
+<!-- Deck data is inline, so card 1 is ready the moment Start is pressed. -->
+<script type="application/json" id="deckData">
+{"id":"demo-mixed-ten","title":"SwipeDeck Demo","cards":[
+{"id":"logo","kind":"Logo","name":"Halden Ceramics mark","image":"./cards/01-logo.webp"},
+{"id":"headline","kind":"Headline","name":"Fernway tagline","image":"./cards/02-headline.webp"},
+{"id":"app","kind":"App screen","name":"Now playing screen","image":"./cards/03-app.webp"},
+{"id":"hero","kind":"Landing hero","name":"Nori coffee hero","image":"./cards/04-hero.webp"},
+{"id":"photo","kind":"Photo","name":"Teapot still life","image":"./cards/05-photo.webp"},
+{"id":"palette","kind":"Palette","name":"Harbor palette","image":"./cards/06-palette.webp"},
+{"id":"type","kind":"Type pairing","name":"Instrument Serif + Inter","image":"./cards/07-type.webp"},
+{"id":"icons","kind":"Icons","name":"Line icon set","image":"./cards/08-icons.webp"},
+{"id":"poster","kind":"Poster","name":"Night Market poster","image":"./cards/09-poster.webp"},
+{"id":"chart","kind":"Chart style","name":"Rounded bar chart","image":"./cards/10-chart.webp"}
+]}
+</script>
 <script>
 (function(){
   "use strict";
-  const stage = document.getElementById("stage");
-  const titleEl = document.getElementById("deckTitle");
-  const counterEl = document.getElementById("counter");
-  const introScreen = document.getElementById("introScreen");
-  const summaryScreen = document.getElementById("summaryScreen");
-  const otherInput = document.getElementById("otherInput");
-  const confirmStatus = document.getElementById("confirmStatus");
+  // DRAFT closing line. Swap this one string to change the end-screen line.
+  var CLOSING_LINE = "Your swipes are saved to a taste profile your AI agent reads to build the next round.";
 
-  let deck = null, index = 0, history = [], picks = { yes: [], no: [], skip: [] };
+  var $ = function(id){ return document.getElementById(id); };
+  var stage = $("stage"), summary = $("summary"), sheet = $("otherSheet"), otherInput = $("otherInput");
+  var deck = JSON.parse($("deckData").textContent);
+  var decisions = [], otherText = "", busy = false, started = false;
+  var hintDismissed = false, hintTimer = null;
 
-  function escapeHtml(s){
-    return String(s || "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+  // Warm every card image while the start screen is showing.
+  deck.cards.forEach(function(c){ var im = new Image(); im.decoding = "async"; im.src = c.image; });
+
+  function esc(s){
+    return String(s || "").replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; });
   }
-  function updateCounter(){
-    if(!deck) return;
-    counterEl.textContent = Math.min(index + 1, deck.cards.length) + " / " + deck.cards.length;
+  function showToast(text){
+    var t = $("toast");
+    t.textContent = text;
+    t.classList.add("show");
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(function(){ t.classList.remove("show"); }, 2200);
   }
-  function buildCard(card, isBack){
-    const el = document.createElement("div");
-    el.className = "card" + (isBack ? " back" : "");
+  function dismissHint(){
+    if (hintDismissed) return;
+    hintDismissed = true;
+    if (hintTimer){ clearTimeout(hintTimer); hintTimer = null; }
+    var h = $("swipeHint");
+    if (h) h.classList.add("hide");
+  }
+
+  function makeCard(c, isTop){
+    var el = document.createElement("div");
+    el.className = "card" + (isTop ? "" : " back");
+    var showHint = isTop && !hintDismissed && decisions.length === 0;
     el.innerHTML =
-      '<div class="badge yes">YES</div><div class="badge no">NO</div><div class="badge skip">SKIP</div>' +
-      '<div class="card-media"><img src="' + escapeHtml(card.image) + '" alt="' + escapeHtml(card.label) + '"></div>' +
-      '<div id="lab"><b>' + escapeHtml(card.label) + '</b><span>' + escapeHtml(card.note || "") + '</span></div>';
-    if(!isBack) attachDrag(el);
+      '<img src="' + esc(c.image) + '" alt="' + esc(c.kind + ": " + c.name) + '" decoding="sync">' +
+      '<span class="kind">' + esc(c.kind) + '</span>' +
+      '<div class="stamp yes">YES</div><div class="stamp no">NO</div>' +
+      (showHint ? '<div class="swipe-hint" id="swipeHint" aria-hidden="true">&#8592; No &#183; Yes &#8594;</div>' : '');
+    if (showHint && !hintTimer) hintTimer = setTimeout(dismissHint, 4000);
+    if (!isTop){
+      el.style.transform = "translateX(-50%) scale(.94) translateY(10px)";
+      el.style.opacity = ".55";
+      return el;
+    }
+    var sx = 0, sy = 0, dx = 0, dy = 0, drag = false;
+    var syEl = el.querySelector(".stamp.yes"), snEl = el.querySelector(".stamp.no");
+    el.addEventListener("pointerdown", function(e){
+      if (busy) return;
+      dismissHint();
+      drag = true; sx = e.clientX; sy = e.clientY; dx = 0; dy = 0;
+      el.style.transition = "none";
+      try{ el.setPointerCapture(e.pointerId); }catch(_){}
+    });
+    el.addEventListener("pointermove", function(e){
+      if (!drag) return;
+      dx = e.clientX - sx; dy = e.clientY - sy;
+      el.style.transform = "translateX(calc(-50% + " + dx + "px)) translateY(" + (dy * 0.35) + "px) rotate(" + (dx * 0.045) + "deg)";
+      syEl.style.opacity = Math.max(0, Math.min(1, dx / 90));
+      snEl.style.opacity = Math.max(0, Math.min(1, -dx / 90));
+    });
+    function endDrag(){
+      if (!drag) return;
+      drag = false;
+      if (dx > 90){ decide("yes", el); return; }
+      if (dx < -90){ decide("no", el); return; }
+      el.style.transition = "transform .22s ease";
+      el.style.transform = "translateX(-50%)";
+      syEl.style.opacity = 0; snEl.style.opacity = 0;
+    }
+    el.addEventListener("pointerup", endDrag);
+    el.addEventListener("pointercancel", endDrag);
     return el;
   }
+
   function render(){
-    Array.from(stage.querySelectorAll(".card")).forEach(n => n.remove());
-    if(!deck) return;
-    updateCounter();
-    if(index >= deck.cards.length){ showSummary(); return; }
-    summaryScreen.classList.remove("show");
-    leaveSummary();
-    if(index + 1 < deck.cards.length) stage.appendChild(buildCard(deck.cards[index + 1], true));
-    stage.appendChild(buildCard(deck.cards[index], false));
-  }
-  function decide(choice){
-    if(!deck || index >= deck.cards.length) return;
-    const card = deck.cards[index];
-    history.push({ index, id: card.id, choice });
-    picks[choice].push(card.id);
-    index += 1;
-    render();
-  }
-  function undo(){
-    if(!history.length) return;
-    const last = history.pop();
-    picks[last.choice] = picks[last.choice].filter(id => id !== last.id);
-    index = last.index;
-    summaryScreen.classList.remove("show");
-    leaveSummary();
-    render();
-  }
-  function attachDrag(el){
-    let startX = 0, startY = 0, dx = 0, dy = 0, active = false;
-    const yb = el.querySelector(".badge.yes"), nb = el.querySelector(".badge.no"), sb = el.querySelector(".badge.skip");
-    el.addEventListener("pointerdown", e => { active = true; startX = e.clientX; startY = e.clientY; dx = 0; dy = 0; el.classList.add("dragging"); try{ el.setPointerCapture(e.pointerId); }catch(_){} });
-    el.addEventListener("pointermove", e => {
-      if(!active) return;
-      dx = e.clientX - startX; dy = e.clientY - startY;
-      el.style.transform = "translate(" + dx + "px," + dy + "px) rotate(" + (dx * 0.05) + "deg)";
-      yb.style.opacity = Math.max(0, Math.min(1, dx / 90));
-      nb.style.opacity = Math.max(0, Math.min(1, -dx / 90));
-      sb.style.opacity = Math.max(0, Math.min(1, dy / 90));
-    });
-    function finish(){
-      if(!active) return; active = false; el.classList.remove("dragging");
-      if(dx > 90){ decide("yes"); return; }
-      if(dx < -90){ decide("no"); return; }
-      if(dy > 110){ decide("skip"); return; }
-      el.style.transform = ""; yb.style.opacity = 0; nb.style.opacity = 0; sb.style.opacity = 0;
-    }
-    el.addEventListener("pointerup", finish);
-    el.addEventListener("pointercancel", finish);
-  }
-  function labelFor(id){ const c = deck.cards.find(x => x.id === id); return c ? c.label + " (" + id + ")" : id; }
-  function fillList(ulId, countId, ids){
-    document.getElementById(countId).textContent = String(ids.length);
-    document.getElementById(ulId).innerHTML = ids.length ? ids.map(id => "<li>" + escapeHtml(labelFor(id)) + "</li>").join("") : '<li style="color:var(--ink3)">None</li>';
+    var n = deck.cards.length, i = decisions.length;
+    $("undo").disabled = i === 0;
+    stage.querySelectorAll(".card").forEach(function(e){ e.remove(); });
+    if (i >= n){ showSummary(); return; }
+    document.body.classList.remove("results");
+    summary.style.display = "none";
+    $("count").textContent = (i + 1) + " / " + n;
+    $("prog").style.width = (i / n * 100) + "%";
+    var cur = deck.cards[i];
+    $("lb").textContent = cur.kind;
+    $("bg").style.backgroundImage = 'url("' + cur.image + '")';
+    if (i + 1 < n) stage.appendChild(makeCard(deck.cards[i + 1], false));
+    stage.appendChild(makeCard(cur, true));
   }
 
-  function updateTargetProgress(){
-    const el = document.getElementById("targetProgress");
-    if(!el || !deck) return;
-    const target = deck.target_approvals;
-    if(!Number.isInteger(target) || target < 1){
-      el.classList.remove("show");
-      el.textContent = "";
+  function decide(val, cardEl){
+    if (!started || busy || decisions.length >= deck.cards.length) return;
+    if (summary.style.display === "block") return;
+    dismissHint();
+    var cur = deck.cards[decisions.length];
+    var el = cardEl || stage.querySelector(".card:not(.back)");
+    if (el && (val === "yes" || val === "no")){
+      busy = true;
+      var st = el.querySelector(val === "yes" ? ".stamp.yes" : ".stamp.no");
+      if (st) st.style.opacity = 1;
+      el.style.transition = "transform .22s ease, opacity .22s ease";
+      var dir = val === "yes" ? 1 : -1;
+      el.style.transform = "translateX(calc(-50% + " + (dir * 420) + "px)) rotate(" + (dir * 18) + "deg)";
+      el.style.opacity = "0";
+      setTimeout(function(){
+        decisions.push({ id: cur.id, v: val });
+        busy = false;
+        render();
+      }, 190);
       return;
     }
-    const locked = Array.isArray(deck.locked_ids) ? deck.locked_ids.filter(x => typeof x === "string") : [];
-    const approved = new Set(locked.concat(picks.yes)).size;
-    if(approved >= target){
-      el.textContent = approved + " of " + target + " target reached — confirm to lock in";
-    } else {
-      const rem = target - approved;
-      el.textContent = approved + " of " + target + " approved — confirm to keep picks and generate " + rem + " more";
-    }
-    el.classList.add("show");
-  }
-  function showSummary(){
-    fillList("yesList", "yesCount", picks.yes);
-    fillList("noList", "noCount", picks.no);
-    fillList("skipList", "skipCount", picks.skip);
-    updateTargetProgress();
-    summaryScreen.classList.add("show");
-    document.getElementById("controls").classList.add("hidden");
-    counterEl.textContent = "Summary";
-    counterEl.classList.add("summary");
-  }
-
-  function syncControls(){
-    const introVisible = introScreen.classList.contains("show");
-    const summaryVisible = summaryScreen.classList.contains("show");
-    document.getElementById("controls").classList.toggle("hidden", introVisible || summaryVisible);
-  }
-
-  function leaveSummary(){
-    if(summaryScreen.classList.contains("show")) return;
-    document.getElementById("controls").classList.remove("hidden");
-    counterEl.classList.remove("summary");
-    updateCounter();
-  }
-
-  const confirmBtn = document.getElementById("confirmBtn");
-  const payloadPreview = document.getElementById("payloadPreview");
-  function buildPayload(){
-    return JSON.stringify({
-      deck_id: deck.id,
-      yes: picks.yes,
-      no: picks.no,
-      skip: picks.skip,
-      other_text: otherInput.value.trim(),
-      confirmed_at: new Date().toISOString()
-    }, null, 2);
-  }
-  confirmBtn.addEventListener("click", () => {
-    const payload = buildPayload();
-    confirmStatus.className = "status ok";
-    confirmStatus.textContent = "Confirmed — in a live install, this sends your signed picks webhook to your AI agent.";
-    payloadPreview.textContent = payload;
-    payloadPreview.hidden = false;
-    confirmBtn.textContent = "Confirmed";
-    confirmBtn.disabled = true;
-  });
-  otherInput.addEventListener("input", () => {
-    if(confirmBtn.disabled){
-      confirmBtn.disabled = false;
-      confirmBtn.textContent = "Confirm & send to agent";
-    }
-  });
-  document.getElementById("copyBtn").addEventListener("click", async () => {
-    const payload = buildPayload();
-    try{
-      await navigator.clipboard.writeText(payload);
-      confirmStatus.className = "status ok";
-      confirmStatus.textContent = "Copied structured picks JSON to clipboard.";
-    }catch(_){
-      payloadPreview.textContent = payload;
-      payloadPreview.hidden = false;
-    }
-  });
-  document.getElementById("restartBtn").addEventListener("click", () => {
-    index = 0; history = []; picks = { yes: [], no: [], skip: [] }; otherInput.value = "";
-    confirmBtn.disabled = false;
-    confirmBtn.textContent = "Confirm & send to agent";
-    confirmStatus.className = "status";
-    confirmStatus.textContent = "In a live SwipeDeck install, tapping Confirm sends a signed webhook back to your AI agent.";
-    payloadPreview.textContent = "";
-    payloadPreview.hidden = true;
-    summaryScreen.classList.remove("show");
-    leaveSummary();
+    decisions.push({ id: cur.id, v: val });
     render();
-  });
-  document.getElementById("startBtn").addEventListener("click", () => { introScreen.classList.remove("show");
-    syncControls(); render(); });
-  document.getElementById("yesBtn").addEventListener("click", () => decide("yes"));
-  document.getElementById("noBtn").addEventListener("click", () => decide("no"));
-  document.getElementById("skipBtn").addEventListener("click", () => decide("skip"));
-  document.getElementById("undoBtn").addEventListener("click", undo);
-  window.addEventListener("keydown", e => {
-    if(document.activeElement === otherInput) return;
-    if(e.key === "ArrowRight") decide("yes");
-    else if(e.key === "ArrowLeft") decide("no");
-    else if(e.key === "ArrowDown" || e.key.toLowerCase() === "s") decide("skip");
-    else if(e.key === "Backspace" || e.key.toLowerCase() === "z") undo();
-  });
+  }
 
-  syncControls();
-  fetch("./demo-deck.json")
-    .then(r => r.json())
-    .then(data => {
-      deck = data;
-      titleEl.textContent = deck.title;
-      if (deck.intro_title) {
-        const h = introScreen.querySelector("#introTitle");
-        if (h) h.textContent = deck.intro_title;
-      }
-      if (deck.summary) {
-        const p = introScreen.querySelector("p");
-        if (p) p.textContent = deck.summary;
-      }
-      const sb = document.getElementById("startBtn");
-      if (sb && Array.isArray(deck.cards)) {
-        sb.textContent = "Start swiping (" + deck.cards.length + " cards)";
-      }
-      updateCounter();
-    });
+  function undo(){
+    if (!started || !decisions.length || busy) return;
+    decisions.pop();
+    render();
+  }
+
+  function startDeck(){
+    started = true;
+    document.body.classList.add("playing");
+    render();
+    try{ $("yes").focus({preventScroll:true}); }catch(_){}
+  }
+
+  function restartDeck(){
+    decisions = [];
+    otherText = "";
+    $("otherBtn").classList.remove("has-note");
+    hintDismissed = false;
+    render();
+  }
+
+  function showSummary(){
+    stage.querySelectorAll(".card").forEach(function(e){ e.remove(); });
+    document.body.classList.add("results");
+    summary.style.display = "block";
+    summary.scrollTop = 0;
+    $("count").textContent = "Your picks";
+    $("prog").style.width = "100%";
+    $("bg").style.backgroundImage = "";
+
+    var byId = function(id){ return deck.cards.find(function(c){ return c.id === id; }); };
+    var yes = decisions.filter(function(d){ return d.v === "yes"; }).map(function(d){ return byId(d.id); });
+    var no = decisions.filter(function(d){ return d.v === "no"; }).map(function(d){ return byId(d.id); });
+    var skip = decisions.filter(function(d){ return d.v === "skip"; }).map(function(d){ return byId(d.id); });
+
+    var liked = yes.length
+      ? '<div class="liked-grid">' + yes.map(function(c){
+          return '<div class="liked-item"><div class="liked-thumb"><img src="' + esc(c.image) + '" alt="' + esc(c.kind) + '"></div><div class="liked-title">' + esc(c.kind) + '</div></div>';
+        }).join("") + '</div>'
+      : '<div class="liked-empty">No cards kept this round.</div>';
+
+    var feeds = '<div class="feeds"><h2>Feeds the next round</h2>' + (yes.length
+      ? '<ul>' + yes.map(function(c){ return '<li><b>' + esc(c.kind) + '</b><span>' + esc(c.name) + '</span></li>'; }).join("") + '</ul>'
+      : '<div class="none">Nothing kept yet.</div>') + '</div>';
+
+    summary.innerHTML =
+      '<h1>Your picks</h1>' +
+      '<p class="counts">' + yes.length + ' kept &#183; ' + no.length + ' rejected' + (skip.length ? ' &#183; ' + skip.length + ' skipped' : '') + '</p>' +
+      liked +
+      feeds +
+      '<p class="closing" id="closingLine">' + esc(CLOSING_LINE) + '</p>' +
+      (otherText.trim() ? '<div class="onote"><label>Your Other note</label><div class="liked-empty" style="text-align:left">' + esc(otherText) + '</div></div>' : '') +
+      '<div class="row"><button type="button" id="undo2">Undo last</button><button type="button" id="resetBtn">Swipe again</button></div>' +
+      '<div class="group"><h2>Rejected (' + no.length + ')</h2>' + (no.length ? '<div class="chips">' + no.map(function(c){ return '<span class="chip">' + esc(c.kind) + '</span>'; }).join("") + '</div>' : '<div class="none">None</div>') + '</div>' +
+      '<div class="fine">Static sample demo. Your picks stay in this browser and are not sent anywhere. In a live SwipeDeck install, tapping Confirm saves your picks to a taste profile (TASTE.md and taste.json).</div>';
+
+    $("undo2").onclick = undo;
+    $("resetBtn").onclick = restartDeck;
+  }
+
+  function openOther(){
+    if (!started || document.body.classList.contains("results")) return;
+    dismissHint();
+    otherInput.value = otherText;
+    sheet.classList.add("open");
+    setTimeout(function(){ otherInput.focus(); }, 60);
+  }
+  function closeOther(){ sheet.classList.remove("open"); }
+
+  $("startBtn").onclick = startDeck;
+  $("yes").onclick = function(){ decide("yes"); };
+  $("no").onclick = function(){ decide("no"); };
+  $("skip").onclick = function(){ decide("skip"); };
+  $("undo").onclick = undo;
+  $("otherBtn").onclick = openOther;
+  $("otherSkip").onclick = closeOther;
+  $("otherSave").onclick = function(){
+    otherText = otherInput.value.trim().slice(0, 2000);
+    $("otherBtn").classList.toggle("has-note", otherText.length > 0);
+    closeOther();
+    showToast(otherText ? "Other note saved" : "Note cleared");
+  };
+  sheet.addEventListener("click", function(e){ if (e.target === sheet) closeOther(); });
+
+  document.addEventListener("keydown", function(e){
+    var t = e.target;
+    if (t && (t.tagName === "TEXTAREA" || t.tagName === "INPUT")) return;
+    if (sheet.classList.contains("open")){ if (e.key === "Escape") closeOther(); return; }
+    if (!started){
+      if (e.key === "Enter" || e.key === " "){ e.preventDefault(); startDeck(); }
+      return;
+    }
+    if (document.body.classList.contains("results")) return;
+    if (e.key === "ArrowRight") decide("yes");
+    else if (e.key === "ArrowLeft") decide("no");
+    else if (e.key === "ArrowDown" || e.key === "s" || e.key === "S") decide("skip");
+    else if (e.key === "Backspace" || e.key === "z" || e.key === "Z") undo();
+  });
 })();
 </script>
 </body>
