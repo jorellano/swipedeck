@@ -4,13 +4,14 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import ipaddress
 import json
 import mimetypes
 import re
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any, Dict, Optional, Tuple
-from urllib.parse import unquote, urlparse
+from urllib.parse import parse_qs, unquote, urlparse
 
 from ..core.config import Config
 from ..core.deck_schema import DECK_ID_RE, DeckValidationError, validate_confirm_payload
@@ -21,6 +22,42 @@ from .webhook import forward_confirm
 ALLOWED_IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg"}
 SAFE_FILENAME_RE = re.compile(r"^[a-zA-Z0-9][a-zA-Z0-9._-]{0,120}$")
 BUILTIN_VIEWER_DIR = Path(__file__).resolve().parent.parent / "core" / "viewer"
+
+
+FORWARDING_HEADERS = (
+    "Forwarded",
+    "X-Forwarded-For",
+    "X-Forwarded-Host",
+    "X-Real-IP",
+    "CF-Connecting-IP",
+    "Tailscale-User-Login",
+)
+
+
+def _is_loopback_host(value: str) -> bool:
+    """Return True for localhost or a loopback IP address."""
+    host = (value or "").strip().strip("[]").lower()
+    if host == "localhost":
+        return True
+    try:
+        addr = ipaddress.ip_address(host)
+    except ValueError:
+        return False
+    mapped = getattr(addr, "ipv4_mapped", None)
+    if mapped is not None:
+        return mapped.is_loopback
+    return addr.is_loopback
+
+
+def _host_header_name(value: str) -> str:
+    """Return the host part of a Host header value, without the port."""
+    value = (value or "").strip()
+    if value.startswith("["):
+        end = value.find("]")
+        return value[1:end] if end != -1 else value
+    if value.count(":") == 1:
+        return value.rsplit(":", 1)[0]
+    return value
 
 
 def _sha256_hex(value: str) -> str:
@@ -113,15 +150,47 @@ class SwipeDeckHandler(BaseHTTPRequestHandler):
         raw = self.rfile.read(length)
         return json.loads(raw.decode("utf-8"))
 
+    def _is_direct_loopback_request(self) -> bool:
+        """Return True when the client is on this machine and no proxy forwarded the request.
+
+        A reverse proxy, tunnel, or private-overlay proxy on this machine connects
+        from loopback too. Such a proxy usually adds a forwarding header or sends
+        its public host name in the Host header. Either sign means the request is
+        not a direct local request.
+        """
+        if not _is_loopback_host(self.client_address[0]):
+            return False
+        if any(name in self.headers for name in FORWARDING_HEADERS):
+            return False
+        host = self.headers.get("Host")
+        if host is not None and not _is_loopback_host(_host_header_name(host)):
+            return False
+        return True
+
     def _check_api_auth(self) -> bool:
         expected_hash = self.server.config.api_key_hash
         if not expected_hash:
-            return True
+            # No API key is set. Allow API access only from a direct local request.
+            return self._is_direct_loopback_request()
         auth = self.headers.get("Authorization", "")
         if not auth.startswith("Bearer "):
             return False
         token = auth[7:].strip()
         return hmac.compare_digest(_sha256_hex(token), expected_hash.lower())
+
+    def _reject_bad_review_token(self, query: str, deck_id: str) -> bool:
+        """Send 403 and return True when the query has a review token that is not valid.
+
+        A request with no token parameter is a normal deck link and is not changed.
+        """
+        params = parse_qs(query, keep_blank_values=True)
+        if "token" not in params:
+            return False
+        tokens = params["token"]
+        if len(tokens) == 1 and self.server.store.check_review_link(tokens[0], deck_id):
+            return False
+        self._send_json(403, {"error": "Review link is invalid or expired."})
+        return True
 
     def _update_taste(
         self,
@@ -200,6 +269,16 @@ class SwipeDeckHandler(BaseHTTPRequestHandler):
                 return
             self._send_json(200, deck)
             return
+
+        # Review link check. It runs only when the URL has a token parameter.
+        clean_path = unquote(path)
+        if clean_path in ("/", "/swipe", "/swipe/", "/swipe/index.html"):
+            decks = parse_qs(parsed.query, keep_blank_values=True).get("deck") or [""]
+            if self._reject_bad_review_token(parsed.query, decks[0] if len(decks) == 1 else ""):
+                return
+        elif clean_path.startswith("/swipe/decks/") and clean_path.endswith(".json"):
+            if self._reject_bad_review_token(parsed.query, clean_path[len("/swipe/decks/"):-5]):
+                return
 
         # Allow-listed static files only
         target, info = resolve_allowed_static(self.server.config.site_dir, path)

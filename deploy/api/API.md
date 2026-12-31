@@ -13,6 +13,8 @@ python3 -c "import hashlib, sys; print('SWIPE_API_KEY_HASH=' + hashlib.sha256(sy
 
 Send the key in the `Authorization: Bearer <KEY>` header.
 
+When `SWIPE_API_KEY_HASH` is empty, the API routes accept only direct requests from this machine. The client address must be loopback, the request must have no forwarding header (for example `X-Forwarded-For`), and the `Host` header must be a loopback name. Any other request gets `401`. A reverse proxy or a tunnel on the same machine counts as not direct. Set an API key before you use the API from another machine, through a reverse proxy, or through a tunnel.
+
 ## Endpoints
 
 | Method | Path | Purpose |
@@ -22,9 +24,21 @@ Send the key in the `Authorization: Bearer <KEY>` header.
 | `GET` | `/api/v1/decks` | List decks and status |
 | `GET` | `/api/v1/decks/{id}` | Read a deck JSON |
 | `GET` | `/api/v1/decks/{id}/picks` | Read latest structured picks (`yes`, `no`, `skip`, `other_text`) |
-| `POST` | `/api/v1/decks/{id}/links` | Create an expiring owner or guest review link |
+| `POST` | `/api/v1/decks/{id}/links` | Create an owner or guest review link with an expiry time |
 | `DELETE` | `/api/v1/decks/{id}` | Delete a deck |
 | `POST` | `/api/confirm` | Viewer confirm endpoint |
+
+## Review links
+
+A review link has the form `/swipe/?deck={id}&token={token}`. The link record stores `expires_at`.
+
+The server checks the token when a request for the viewer page or the deck JSON has a `token` parameter. The viewer sends the token with its deck JSON request. The server returns `403` when the token is unknown, expired, or made for a different deck.
+
+Limits:
+
+- A deck link with no `token` parameter still opens the deck. The token does not replace the deck link. Anyone who knows the deck id can open `/swipe/?deck={id}`.
+- The check does not apply to `POST /api/confirm`.
+- The `role` value (`owner` or `guest`) is stored. It does not change access.
 
 ## Verifying signed webhooks
 

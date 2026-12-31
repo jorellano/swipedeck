@@ -16,7 +16,7 @@ from typing import List, Optional
 from ..core.config import load_config
 from ..core.deck_schema import DeckValidationError
 from ..core.store import DeckStore
-from ..proxy.guest_proxy import SwipeProxyServer, hash_password
+from ..proxy.guest_proxy import ShareProxyConfigError, SwipeProxyServer, hash_password
 from ..server.app import create_server
 from ..server.webhook import resend_failed
 
@@ -103,12 +103,16 @@ def _cmd_serve(args: argparse.Namespace) -> int:
 
 def _cmd_proxy(args: argparse.Namespace) -> int:
     cfg = load_config()
-    proxy = SwipeProxyServer(
-        cfg,
-        mode=args.mode,
-        bind_host=args.host or cfg.guest_host,
-        bind_port=args.port or cfg.guest_port,
-    )
+    try:
+        proxy = SwipeProxyServer(
+            cfg,
+            mode=args.mode,
+            bind_host=args.host or cfg.guest_host,
+            bind_port=args.port or cfg.guest_port,
+        )
+    except ShareProxyConfigError as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return 1
     print(
         f"SwipeDeck proxy ({args.mode}) listening on http://{proxy.server_address[0]}:{proxy.server_address[1]} -> {proxy.upstream_url}",
         file=sys.stderr,

@@ -68,7 +68,7 @@ pip install -e .
 |---|---|---|
 | **Runtime** | Zero-dependency Python 3.10+ (MIT, no Node 24 required) | Heavy Node/Docker stacks |
 | **Built for** | Visual design direction & creative picking (9:16 mobile cards + zoom) | Text questions or dev QA checklists |
-| **Client / teammate sharing** | Password-gated share proxy with direct Confirm voting (`vote` mode, default); optional read-only `view-only` preview | Owner-only or full write access |
+| **Client / teammate sharing** | Share proxy with an optional password and direct Confirm voting (`vote` mode, default); optional read-only `view-only` preview. A password is required when the proxy does not bind to loopback | Owner-only or full write access |
 | **Agent callback** | One-tap Confirm with HMAC-SHA256 signed webhook + `resend` | Manual copy-paste or polling only |
 | **Phone access from home** | First-class private network overlay guide (zero open public ports) | Public cloud hosting required |
 
@@ -116,11 +116,11 @@ Pick whichever path fits right now:
 
 1. **Desktop or laptop (`localhost`):** Run `swipe-deck serve` and open `http://127.0.0.1:8080/swipe/?deck=demo-design-direction` in your browser.
 2. **Same home Wi-Fi:** Set `SWIPE_HOST=0.0.0.0` in `.env` (or pass `--host 0.0.0.0`), start `swipe-deck serve`, and open `http://<your-computer-lan-ip>:8080/swipe/?deck=demo-design-direction` on your phone.
-3. **Away from home in one command (temporary HTTPS):** Run the built-in password-gated share proxy (`swipe-deck proxy --mode vote` on port `8081` with `SWIPE_GUEST_PASSWORD_HASH` set), then expose it with one command:
+3. **Away from home in one command (temporary HTTPS):** First set a password on the share proxy. Run `swipe-deck hash-password` and paste the output into `SWIPE_GUEST_PASSWORD_HASH` in `.env`. Then start the proxy with `swipe-deck proxy --mode vote` on port `8081`. The proxy binds to `127.0.0.1` by default. Without a password, it runs open, and it refuses to start on a non-loopback address. **Warning:** set the password before you expose the proxy with a tunnel or on another address. Then expose it with one command:
    ```bash
    cloudflared tunnel --url http://127.0.0.1:8081
    ```
-   *(Or point directly at `http://127.0.0.1:8080` for a quick solo test, and stop the tunnel when done.)*
+   *(Do not point the tunnel directly at `http://127.0.0.1:8080`. The main server has no password, so anyone with the tunnel URL could open your decks and confirm picks. Stop the tunnel when done.)*
 4. **Permanent private setup:** Use a private network overlay (**Tailscale**, **WireGuard**, or **ZeroTier**) or deploy on your own server with Docker + Caddy/Nginx (`deploy/docker/`).
 
 ## Default setup: home machine + phone access
@@ -138,7 +138,7 @@ See `deploy/home/PRIVATE-OVERLAY-GUIDE.md` for step-by-step instructions and `de
 
 There is one Confirm flow. Whoever opens a deck link — you, or a client or teammate you share it with — swipes Yes / No / Skip / Other and taps **Confirm** directly. Every Confirm is saved to `confirms.jsonl`, updates the taste profile (`taste.json` and `TASTE.md`), and returns `target_progress`. No copy-paste step is needed.
 
-To share a deck through a password-protected link, run the share proxy on a separate port:
+To share a deck through a password-protected link, set a password and run the share proxy on a separate port:
 
 ```bash
 swipe-deck hash-password
@@ -206,9 +206,9 @@ Copy `.env.example` to `.env` or run `swipe-deck init`.
 | `SWIPE_WEBHOOK_URL` | *(empty)* | Optional URL to receive signed confirm webhooks |
 | `SWIPE_WEBHOOK_SECRET` | *(empty)* | HMAC-SHA256 signing secret (or use `SWIPE_WEBHOOK_SECRET_FILE`) |
 | `SWIPE_API_ENABLED` | `0` (`1` in `api`) | Enable `POST /api/v1/decks` and review link routes |
-| `SWIPE_API_KEY_HASH` | *(empty)* | SHA-256 hex digest of Bearer API key for API routes |
+| `SWIPE_API_KEY_HASH` | *(empty)* | SHA-256 hex digest of Bearer API key for API routes. When empty, API routes accept only direct requests from this machine (loopback) |
 | `SWIPE_GUEST_PORT` | `8081` | Bind port for the optional share proxy |
-| `SWIPE_GUEST_PASSWORD_HASH` | *(empty)* | `scrypt` password hash for the share proxy password gate |
+| `SWIPE_GUEST_PASSWORD_HASH` | *(empty)* | `scrypt` password hash for the share proxy password gate. When empty, the proxy has no password and starts only on a loopback address |
 | `SWIPE_COOKIE_SECRET` | *(random)* | Signing key for proxy session cookies |
 
 ## Advanced backends
@@ -234,7 +234,7 @@ The HMAC-SHA256 digest is computed over `"<unix_timestamp>." + raw_request_body`
 
 - **Storage:** Swipe Slop stores decks and picks in JSONL files on one machine. It is not multi-tenant.
 - **Taste scoring:** `TASTE.md` scoring uses deterministic tag weights. It does not use machine learning or embeddings.
-- **No built-in auth on port 8080:** The main server on `:8080` has no built-in authentication. Bind it to `127.0.0.1` and reach it through Tailscale or another private overlay, or put it behind the password-gated proxy. Never expose it on `0.0.0.0` on an untrusted network.
+- **No built-in auth on port 8080:** The main server on `:8080` has no built-in authentication. Bind it to `127.0.0.1` and reach it through Tailscale or another private overlay, or put it behind the share proxy with a password set. When no API key is set, the API read routes (`/api/v1/decks`, `/api/picks/...`) answer only direct requests from this machine. Never expose it on `0.0.0.0` on an untrusted network.
 
 ## v2 Roadmap
 

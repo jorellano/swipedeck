@@ -384,7 +384,9 @@
     else if(e.key === "Backspace" || e.key.toLowerCase() === "z") undo();
   });
 
-  fetch("/swipe/decks/" + encodeURIComponent(deckId) + ".json")
+  const reviewToken = params.get("token");
+  const deckQuery = reviewToken === null ? "" : "?token=" + encodeURIComponent(reviewToken);
+  fetch("/swipe/decks/" + encodeURIComponent(deckId) + ".json" + deckQuery)
     .then(r => { if(!r.ok) throw new Error("Deck not found (" + r.status + ")"); return r.json(); })
     .then(data => {
       deck = data;

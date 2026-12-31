@@ -303,3 +303,32 @@ class DeckStore:
             links[token] = entry
             self.config.review_links_file.write_text(json.dumps(links, indent=2) + "\n", encoding="utf-8")
         return entry
+
+    def check_review_link(self, token: str, deck_id: str, now: Optional[int] = None) -> bool:
+        """Return True when token is a stored review link for deck_id that is not expired.
+
+        An empty, unknown, or expired token returns False. A token for a different
+        deck returns False. The comparison of the stored token is constant time.
+        """
+        if not token or not deck_id or not DECK_ID_RE.match(deck_id):
+            return False
+        if not self.config.review_links_file.is_file():
+            return False
+        try:
+            links = json.loads(self.config.review_links_file.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            return False
+        if not isinstance(links, dict):
+            return False
+        entry = None
+        for stored_token, candidate in links.items():
+            if hmac.compare_digest(stored_token.encode("utf-8"), token.encode("utf-8")):
+                entry = candidate
+        if not isinstance(entry, dict) or entry.get("deck_id") != deck_id:
+            return False
+        try:
+            expires_at = int(entry.get("expires_at"))
+        except (TypeError, ValueError):
+            return False
+        current = int(time.time()) if now is None else int(now)
+        return current < expires_at

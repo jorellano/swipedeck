@@ -58,7 +58,7 @@ paths:
           description: Picks object
   /api/v1/decks/{deck_id}/links:
     post:
-      summary: Create an expiring owner or guest review link
+      summary: Create an owner or guest review link with an expiry time
       parameters:
         - name: deck_id
           in: path

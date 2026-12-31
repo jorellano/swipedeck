@@ -16,9 +16,11 @@ Modes:
 from __future__ import annotations
 
 import hashlib
-import html
 import hmac
+import html
+import ipaddress
 import json
+import re
 import secrets
 import time
 import urllib.error
@@ -152,7 +154,8 @@ def _upstream_target(upstream_url: str, request_target: str) -> Optional[str]:
     """Build the upstream URL from a request target in origin form.
 
     Return None when the target is not a path that starts with one slash, or
-    when it contains a backslash, a space, or a control character. The result
+    when it contains a backslash, a space, or a control character, before or
+    after percent-decoding. The result
     always uses the scheme and the host of upstream_url.
     """
     if not request_target.startswith("/") or request_target.startswith("//"):
@@ -166,9 +169,28 @@ def _upstream_target(upstream_url: str, request_target: str) -> Optional[str]:
     if target.scheme or target.netloc:
         return None
     decoded = urllib.parse.unquote(request_target)
-    if decoded.startswith("//") or "\\" in decoded or _has_control_chars(decoded):
+    if decoded.startswith("//") or "\\" in decoded or _has_control_chars(decoded) or " " in decoded:
         return None
     return urllib.parse.urlunsplit((base.scheme, base.netloc, target.path or "/", target.query, ""))
+
+
+def is_loopback_bind(host: str) -> bool:
+    """Return True when host is localhost or a loopback IP address."""
+    value = (host or "").strip().strip("[]").lower()
+    if value == "localhost":
+        return True
+    try:
+        addr = ipaddress.ip_address(value)
+    except ValueError:
+        return False
+    mapped = getattr(addr, "ipv4_mapped", None)
+    if mapped is not None:
+        return mapped.is_loopback
+    return addr.is_loopback
+
+
+class ShareProxyConfigError(ValueError):
+    """Raised when the share proxy must not start with the given settings."""
 
 
 class SwipeProxyServer(ThreadingHTTPServer):
@@ -195,6 +217,12 @@ class SwipeProxyServer(ThreadingHTTPServer):
         self.failed_logins: Dict[str, List[float]] = {}
         host = bind_host if bind_host is not None else config.guest_host
         port = bind_port if bind_port is not None else config.guest_port
+        if not config.guest_password_hash and not is_loopback_bind(host):
+            raise ShareProxyConfigError(
+                f"Refusing to start the share proxy on {host!r} with no password. "
+                "Set SWIPE_GUEST_PASSWORD_HASH (run: swipe-deck hash-password), "
+                "or bind the proxy to 127.0.0.1."
+            )
         super().__init__((host, port), SwipeProxyHandler)
 
     def is_rate_limited(self, ip: str) -> bool:
@@ -243,6 +271,17 @@ class SwipeProxyHandler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
         self.wfile.write(body)
+
+    def _read_content_length(self) -> Optional[int]:
+        """Return the Content-Length value, or None when it is not a valid number.
+
+        A missing header is 0. A value that is not an integer, or is below 0,
+        is not valid.
+        """
+        raw = self.headers.get("Content-Length", "0").strip()
+        if not re.fullmatch(r"[0-9]+", raw):
+            return None
+        return int(raw)
 
     def _proxy_request(self, method: str, body: Optional[bytes] = None) -> None:
         url = _upstream_target(self.server.upstream_url, self.path)
@@ -318,7 +357,11 @@ class SwipeProxyHandler(BaseHTTPRequestHandler):
             if self.server.is_rate_limited(ip):
                 self._send_login_page(error="Too many attempts. Try again later.")
                 return
-            length = int(self.headers.get("Content-Length", "0"))
+            length = self._read_content_length()
+            if length is None:
+                self.close_connection = True
+                self._send_json(400, {"error": "Bad Content-Length."})
+                return
             raw = self.rfile.read(min(length, 4096)).decode("utf-8", errors="ignore")
             form = urllib.parse.parse_qs(raw)
             pwd = (form.get("password") or [""])[0]
@@ -349,7 +392,11 @@ class SwipeProxyHandler(BaseHTTPRequestHandler):
             self._send_json(403, {"error": "Share proxy: only Confirm is allowed."})
             return
 
-        length = int(self.headers.get("Content-Length", "0"))
+        length = self._read_content_length()
+        if length is None:
+            self.close_connection = True
+            self._send_json(400, {"error": "Bad Content-Length."})
+            return
         body = self.rfile.read(min(length, self.server.config.max_body_bytes))
         self._proxy_request("POST", body=body)
 
