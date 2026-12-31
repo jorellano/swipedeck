@@ -16,6 +16,7 @@ Modes:
 from __future__ import annotations
 
 import hashlib
+import html
 import hmac
 import json
 import secrets
@@ -119,6 +120,57 @@ LOGIN_HTML = """<!doctype html>
 """
 
 
+DEFAULT_NEXT_URL = "/swipe/"
+
+
+def _has_control_chars(value: str) -> bool:
+    """Return True when value contains an ASCII control character or DEL."""
+    return any(ord(ch) < 32 or ord(ch) == 127 for ch in value)
+
+
+def _safe_next_url(raw: str) -> str:
+    """Return raw only when it is a same-origin path. Otherwise return /swipe/.
+
+    A safe value starts with one slash. It does not start with two slashes.
+    It does not start with a slash and a backslash. It has no
+    backslash, no control character, and an empty scheme and network location.
+    """
+    if not raw or _has_control_chars(raw) or "\\" in raw:
+        return DEFAULT_NEXT_URL
+    if not raw.startswith("/") or raw.startswith("//"):
+        return DEFAULT_NEXT_URL
+    parts = urllib.parse.urlsplit(raw)
+    if parts.scheme or parts.netloc:
+        return DEFAULT_NEXT_URL
+    decoded = urllib.parse.unquote(raw)
+    if decoded != raw and (_has_control_chars(decoded) or "\\" in decoded):
+        return DEFAULT_NEXT_URL
+    return raw
+
+
+def _upstream_target(upstream_url: str, request_target: str) -> Optional[str]:
+    """Build the upstream URL from a request target in origin form.
+
+    Return None when the target is not a path that starts with one slash, or
+    when it contains a backslash, a space, or a control character. The result
+    always uses the scheme and the host of upstream_url.
+    """
+    if not request_target.startswith("/") or request_target.startswith("//"):
+        return None
+    if _has_control_chars(request_target) or "\\" in request_target or " " in request_target:
+        return None
+    base = urllib.parse.urlsplit(upstream_url)
+    if base.scheme not in ("http", "https") or not base.netloc:
+        return None
+    target = urllib.parse.urlsplit(request_target)
+    if target.scheme or target.netloc:
+        return None
+    decoded = urllib.parse.unquote(request_target)
+    if decoded.startswith("//") or "\\" in decoded or _has_control_chars(decoded):
+        return None
+    return urllib.parse.urlunsplit((base.scheme, base.netloc, target.path or "/", target.query, ""))
+
+
 class SwipeProxyServer(ThreadingHTTPServer):
     allow_reuse_address = True
 
@@ -181,9 +233,11 @@ class SwipeProxyHandler(BaseHTTPRequestHandler):
         return verify_session(morsel.value, self.server.cookie_secret)
 
     def _send_login_page(self, next_url: str = "/swipe/", error: str = "") -> None:
-        err_html = f"<p>{error}</p>" if error else ""
-        safe_next = next_url if next_url.startswith("/") else "/swipe/"
-        body = LOGIN_HTML.format(next_url=safe_next, error_html=err_html).encode("utf-8")
+        err_html = f"<p>{html.escape(error, quote=True)}</p>" if error else ""
+        safe_next = html.escape(_safe_next_url(next_url), quote=True)
+        # Use literal replacement. str.format fails on the CSS braces in LOGIN_HTML.
+        page = LOGIN_HTML.replace("{error_html}", err_html).replace("{next_url}", safe_next)
+        body = page.encode("utf-8")
         self.send_response(401 if error else 200)
         self.send_header("Content-Type", "text/html; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
@@ -191,7 +245,10 @@ class SwipeProxyHandler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def _proxy_request(self, method: str, body: Optional[bytes] = None) -> None:
-        url = self.server.upstream_url + self.path
+        url = _upstream_target(self.server.upstream_url, self.path)
+        if url is None:
+            self._send_json(400, {"error": "Bad request path."})
+            return
         headers: Dict[str, str] = {}
         if "Content-Type" in self.headers:
             headers["Content-Type"] = self.headers["Content-Type"]
@@ -273,7 +330,7 @@ class SwipeProxyHandler(BaseHTTPRequestHandler):
                     "Set-Cookie",
                     f"{COOKIE_NAME}={token}; Path=/; HttpOnly; SameSite=Lax",
                 )
-                self.send_header("Location", nxt if nxt.startswith("/") else "/swipe/")
+                self.send_header("Location", _safe_next_url(nxt))
                 self.end_headers()
                 return
             self.server.record_failure(ip)
