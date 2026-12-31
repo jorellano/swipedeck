@@ -1,6 +1,6 @@
 # Optional Extras (Phase 2+)
 
-These modules are planned as optional add-ons that sit on top of the core SwipeDeck CLI, MCP server, or API backend without changing the minimal viewer or server.
+These modules are planned as optional add-ons that sit on top of the core Swipe Slop CLI, MCP server, or API backend without changing the minimal viewer or server.
 
 ## 1. Human-in-the-loop (HITL) plugins
 Drop-in approval steps for agent frameworks and chat bots:

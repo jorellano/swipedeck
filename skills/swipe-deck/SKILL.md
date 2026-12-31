@@ -3,7 +3,7 @@ name: swipe-deck
 description: Create a mobile swipe review deck (Yes / No / Skip / Other) when a human needs to pick among visual designs, layouts, copy drafts, or candidate options from their phone or browser, then read back the structured picks.
 ---
 
-# SwipeDeck Agent Skill
+# Swipe Slop Agent Skill
 
 Use this skill whenever a human needs to review a batch of options (designs, screenshots, palettes, copy drafts, or ideas) and give fast Yes / No / Skip / Other picks from a phone or browser.
 

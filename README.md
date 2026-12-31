@@ -1,16 +1,18 @@
-# <img src="docs/logo.svg" width="32" height="32" alt="SwipeDeck" align="absmiddle" /> SwipeDeck
+# <img src="docs/logo.svg" width="32" height="32" alt="Swipe Slop" align="absmiddle" /> Swipe Slop
 
-**Tinder for design decisions.**
+**Swipe Yes or No to find the direction.**
 
 **Instead of reprompting over and over or copying websites you kind of like, you start with designs or a design direction and get a swipe deck.**
 
 > **Try the live demo in your browser:** [https://jorellano.github.io/swipedeck/](https://jorellano.github.io/swipedeck/) (static page, zero backend required). The source for the demo page is in [`docs/`](docs/) in this repo.
 
-SwipeDeck is an open-source, skill-first mobile review tool for AI agents. Any agent can create a swipe deck of visual designs, layouts, or drafts, hand you one link, and read back your structured Yes / No / Skip / Other picks after you swipe on your phone and tap Confirm.
+Swipe Slop is an open-source, skill-first mobile review tool for AI agents. Any agent can create a swipe deck of visual designs, layouts, or drafts, hand you one link, and read back your structured Yes / No / Skip / Other picks after you swipe on your phone and tap Confirm.
+
+The command-line tool keeps its old name: the CLI command is still `swipe-deck`.
 
 ## Install the Agent Skill
 
-To install the SwipeDeck CLI and server, clone the repo first:
+To install the Swipe Slop CLI and server, clone the repo first:
 
 ```bash
 git clone https://github.com/jorellano/swipedeck && cd swipedeck && pip install -e .
@@ -60,9 +62,9 @@ pip install -e .
 
 > Honestly, I was too lazy to go home or get back to my computer. I could only code or see designs from my machine at home, so while I was out and about I couldn't work on designs for my projects. Instead of waiting all that time, I built phone-to-home-computer access so I could review and approve things from my phone — and accidentally created this swipe deck system.
 
-## Why SwipeDeck?
+## Why Swipe Slop?
 
-| Capability | SwipeDeck | Typical chat / text review tools |
+| Capability | Swipe Slop | Typical chat / text review tools |
 |---|---|---|
 | **Runtime** | Zero-dependency Python 3.10+ (MIT, no Node 24 required) | Heavy Node/Docker stacks |
 | **Built for** | Visual design direction & creative picking (9:16 mobile cards + zoom) | Text questions or dev QA checklists |
@@ -72,7 +74,7 @@ pip install -e .
 
 ## How it works (skill-first)
 
-SwipeDeck has one lightweight Python core and three ways an AI agent talks to it:
+Swipe Slop has one lightweight Python core and three ways an AI agent talks to it:
 
 1. **Agent skill (`skills/swipe-deck/SKILL.md`)** — Follows the open Agent Skills convention for Grok Bot, Claude Code, Cursor, OpenClaw, and local agents.
 2. **CLI (`swipe-deck`)** — Pipe deck JSON in, get a swipe link back, and read structured picks as JSON or JSONL.
@@ -123,7 +125,7 @@ Pick whichever path fits right now:
 
 ## Default setup: home machine + phone access
 
-The recommended way to use SwipeDeck is on a home computer (Mac, Linux PC, or small home server) paired with a **private network overlay** so your phone reaches `127.0.0.1:8080` over private HTTPS with **no open router ports**.
+The recommended way to use Swipe Slop is on a home computer (Mac, Linux PC, or small home server) paired with a **private network overlay** so your phone reaches `127.0.0.1:8080` over private HTTPS with **no open router ports**.
 
 1. Keep `SWIPE_BACKEND=home` and `SWIPE_HOST=127.0.0.1`.
 2. Connect your home machine and phone with a private overlay such as **Tailscale**, **WireGuard**, **ZeroTier**, or **Cloudflare Tunnel + Access**.
@@ -144,12 +146,12 @@ swipe-deck hash-password
 swipe-deck proxy            # same as: swipe-deck proxy --mode vote
 ```
 
-- **`--mode vote` (default):** Reviewers tap Confirm directly. The proxy forwards `POST /api/confirm` to the SwipeDeck server. Admin and picks API routes stay blocked.
+- **`--mode vote` (default):** Reviewers tap Confirm directly. The proxy forwards `POST /api/confirm` to the Swipe Slop server. Admin and picks API routes stay blocked.
 - **`--mode view-only` (optional read-only preview):** Confirm is removed from the page and `POST /api/confirm` returns `403`. Reviewers can swipe and use **Copy picks**. `--mode guest-view-only` is accepted as an alias.
 
 ## Automatic taste profile and target-count loop
 
-SwipeDeck builds a taste profile for you automatically. After every Confirm, it updates two private files in `SWIPE_DATA_DIR` (outside `site/`, never served by the static allow-list):
+Swipe Slop builds a taste profile for you automatically. After every Confirm, it updates two private files in `SWIPE_DATA_DIR` (outside `site/`, never served by the static allow-list):
 
 - `taste.json` — structured tag weights, liked and rejected cards, recent Other notes, and session history.
 - `TASTE.md` — a short Markdown summary that your AI agent reads before it generates the next round.
@@ -183,7 +185,7 @@ Decks without `target_approvals` work as before and report `status: "complete"` 
 
 ### Loop-until-finished rule for agents
 
-An agent that uses SwipeDeck keeps going until the review is finished:
+An agent that uses Swipe Slop keeps going until the review is finished:
 
 - **0 selections:** If the human confirms a deck with no picks (all rejected or none picked), the agent does not stall or ask whether to try again. It reads the rejections in the updated `TASTE.md` and generates a fresh deck with contrasting new directions.
 - **Fewer than N selections:** If the request needs N selections (for example `target_approvals: 5`) and the confirmed picks are fewer than N, the agent loops with fresh decks until it reaches N. Each new deck uses `TASTE.md` and carries `round`, `parent_deck_id`, and `locked_ids`.
@@ -216,7 +218,7 @@ Copy `.env.example` to `.env` or run `swipe-deck init`.
 
 ## Webhook signature verification
 
-When `SWIPE_WEBHOOK_URL` is set, SwipeDeck signs every POST with:
+When `SWIPE_WEBHOOK_URL` is set, Swipe Slop signs every POST with:
 ```text
 X-Swipe-Signature: t=<unix_timestamp>,v1=<hmac_sha256_hex>
 ```
@@ -230,7 +232,7 @@ The HMAC-SHA256 digest is computed over `"<unix_timestamp>." + raw_request_body`
 
 ## Limitations & Security
 
-- **Storage:** SwipeDeck stores decks and picks in JSONL files on one machine. It is not multi-tenant.
+- **Storage:** Swipe Slop stores decks and picks in JSONL files on one machine. It is not multi-tenant.
 - **Taste scoring:** `TASTE.md` scoring uses deterministic tag weights. It does not use machine learning or embeddings.
 - **No built-in auth on port 8080:** The main server on `:8080` has no built-in authentication. Bind it to `127.0.0.1` and reach it through Tailscale or another private overlay, or put it behind the password-gated proxy. Never expose it on `0.0.0.0` on an untrusted network.
 

@@ -2,7 +2,7 @@
 
 ## Default security posture
 
-- **Loopback bind by default:** `SWIPE_HOST` defaults to `127.0.0.1`. Expose SwipeDeck over a private network overlay (Tailscale, WireGuard, ZeroTier, Cloudflare Tunnel + Access) or behind a TLS reverse proxy.
+- **Loopback bind by default:** `SWIPE_HOST` defaults to `127.0.0.1`. Expose Swipe Slop over a private network overlay (Tailscale, WireGuard, ZeroTier, Cloudflare Tunnel + Access) or behind a TLS reverse proxy.
 - **Strict static allow-list:** Only viewer assets, validated deck JSON files, and image files under `/swipe/decks/` or `/swipe/images/` are served. Backup files (`.bak`), `.env`, `.secret`, `.jsonl`, dotfiles, path traversal, and directory listings are rejected.
 - **Privacy-safe logging:** Operational logs in `confirm.log` record timestamps, deck IDs, confirm IDs, pick counts, and webhook HTTP status codes. Free-text `other_text`, passwords, and secrets are never logged.
 - **Signed webhooks:** Outgoing webhooks include an HMAC-SHA256 `X-Swipe-Signature` header with a Unix timestamp to prevent forgery and replay attacks.

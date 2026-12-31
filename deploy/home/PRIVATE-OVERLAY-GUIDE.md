@@ -1,6 +1,6 @@
 # Home Machine Phone Access: Private Network Overlay Guide
 
-The default SwipeDeck setup (`SWIPE_BACKEND=home`) runs on a Mac, Linux PC, or small home server and binds strictly to `127.0.0.1:8080`.
+The default Swipe Slop setup (`SWIPE_BACKEND=home`) runs on a Mac, Linux PC, or small home server and binds strictly to `127.0.0.1:8080`.
 
 To open swipe links from your phone while you are away from home **without opening public router ports**, expose the local server over a **private network overlay**.
 
@@ -12,7 +12,7 @@ To open swipe links from your phone while you are away from home **without openi
 ## Supported overlay approaches
 
 ### 1. Tailscale (private HTTPS serve)
-Install Tailscale on your home machine and your phone, then publish the local SwipeDeck port to your private tailnet only:
+Install Tailscale on your home machine and your phone, then publish the local Swipe Slop port to your private tailnet only:
 ```bash
 tailscale serve --bg --https=8443 http://127.0.0.1:8080
 ```

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0b0c10">
-<title>SwipeDeck Demo</title>
+<title>Swipe Slop Demo</title>
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <link rel="preload" as="image" href="./cards/01-logo.webp" type="image/webp">
 <link rel="preload" as="image" href="./cards/02-headline.webp" type="image/webp">
@@ -179,7 +179,7 @@ html.embed #undo{width:42px;height:42px}
 <div id="bg"></div>
 <div id="app">
   <header>
-    <div class="brand"><img class="brand-logo" src="./logo.svg" alt="SwipeDeck logo" width="22" height="22"><div class="title" id="title">SwipeDeck Demo</div></div>
+    <div class="brand"><img class="brand-logo" src="./logo.svg" alt="Swipe Slop logo" width="22" height="22"><div class="title" id="title">Swipe Slop Demo</div></div>
     <div class="count" id="count">10 cards</div>
   </header>
   <div class="bar"><i id="prog"></i></div>
@@ -246,7 +246,7 @@ html.embed #undo{width:42px;height:42px}
 
 <!-- Deck data is inline, so card 1 is ready the moment Start is pressed. -->
 <script type="application/json" id="deckData">
-{"id":"demo-mixed-ten","title":"SwipeDeck Demo","cards":[
+{"id":"demo-mixed-ten","title":"Swipe Slop Demo","cards":[
 {"id":"logo","kind":"Logo","name":"Halden Ceramics mark","image":"./cards/01-logo.webp"},
 {"id":"headline","kind":"Headline","name":"Fernway tagline","image":"./cards/02-headline.webp"},
 {"id":"app","kind":"App screen","name":"Now playing screen","image":"./cards/03-app.webp"},
@@ -432,7 +432,7 @@ html.embed #undo{width:42px;height:42px}
       (otherText.trim() ? '<div class="onote"><label>Your Other note</label><div class="liked-empty" style="text-align:left">' + esc(otherText) + '</div></div>' : '') +
       '<div class="row"><button type="button" id="undo2">Undo last</button><button type="button" id="resetBtn">Swipe again</button></div>' +
       '<div class="group"><h2>Rejected (' + no.length + ')</h2>' + (no.length ? '<div class="chips">' + no.map(function(c){ return '<span class="chip">' + esc(c.kind) + '</span>'; }).join("") + '</div>' : '<div class="none">None</div>') + '</div>' +
-      '<div class="fine">Static sample demo. Your picks stay in this browser and are not sent anywhere. In a live SwipeDeck install, tapping Confirm saves your picks to a taste profile (TASTE.md and taste.json).</div>';
+      '<div class="fine">Static sample demo. Your picks stay in this browser and are not sent anywhere. In a live Swipe Slop install, tapping Confirm saves your picks to a taste profile (TASTE.md and taste.json).</div>';
 
     $("undo2").onclick = undo;
     $("resetBtn").onclick = restartDeck;

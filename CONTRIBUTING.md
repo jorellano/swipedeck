@@ -1,6 +1,6 @@
-# Contributing to SwipeDeck
+# Contributing to Swipe Slop
 
-Thanks for helping improve SwipeDeck. We welcome bug fixes, tests, documentation updates, and small focused features.
+Thanks for helping improve Swipe Slop. We welcome bug fixes, tests, documentation updates, and small focused features.
 
 ## Quick start
 

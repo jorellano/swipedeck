@@ -1,4 +1,4 @@
-# SwipeDeck Data Schemas
+# Swipe Slop Data Schemas
 
 ## Deck JSON
 
